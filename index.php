@@ -21,7 +21,7 @@ if (!empty($_SESSION['user_id'])) {
 <header class="topbar welcome-header">
     <div class="brand">
         <div class="seal" aria-hidden="true">N</div>
-        <div><h1 id="university-name">Northbridge University</h1><small>Your Future Starts Here.</small></div>
+        <div><h1 id="university-name">Merivale University</h1><small>Your Future Begins today.</small></div>
     </div>
     <nav class="welcome-nav" aria-label="Main navigation">
         <a class="welcome-home" href="index.php" aria-current="page">Home</a>
