@@ -36,3 +36,13 @@ if (!empty($_SESSION['user_id'])) {
     </nav>
 </header>
 <main>
+
+ <section class="campus-welcome" aria-label="University campus">
+        <img class="campus-photo" src="assets/images/northbridge-campus.png" alt="Illustrative Northbridge campus with a brick academic hall, lawns, and autumn trees" fetchpriority="high" width="1942" height="809">
+    </section>
+</main>
+<footer class="welcome-footer">
+    <p>&copy; 2026 Northbridge University</p>
+</footer>
+</body>
+</html>
