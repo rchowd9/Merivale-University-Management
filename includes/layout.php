@@ -5,6 +5,8 @@ function page_start(string $title, string $role, string $current, int $userId, b
 {
     $links = ['home.php' => 'Home'];
     if ($role === 'Student') $links['student/register.php'] = 'Registration';
+    if ($role === 'Faculty') $links['faculty/roster.php'] = 'Rosters';
+    if ($role === 'Admin') $links += ['admin/create-user.php' => 'Create User', 'admin/update-user.php' => 'Update User', 'admin/master-schedule.php' => 'Schedule'];
     ?><!DOCTYPE html>
 <html lang="en">
 <head>
