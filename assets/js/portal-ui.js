@@ -1,3 +1,5 @@
+/* Presentation enhancements only: no network, eligibility, form values or submission changes. */
+(() => {
   const main = document.getElementById('portal-main');
   if (!main) return;
   const sidebar = document.getElementById('portal-navigation');
