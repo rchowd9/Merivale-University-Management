@@ -15,7 +15,9 @@ $sectionRequested = array_key_exists('section_id', $_POST) || array_key_exists('
 $dateValue = $_POST['attendance_date'] ?? $_GET['attendance_date'] ?? $today;
 $dateValue = is_string($dateValue) ? $dateValue : '';
 $selectedDate = DateTimeImmutable::createFromFormat('!Y-m-d', $dateValue);
-$dateIsValid = $selectedDate && $selectedDate->format('Y-m-d') === $dateValue;
+$dateFormatIsValid = $selectedDate instanceof DateTimeImmutable
+    && $selectedDate->format('Y-m-d') === $dateValue;
+$dateIsValid = false;
 $message = '';
 
 $sectionQuery = $pdo->prepare(
@@ -44,7 +46,7 @@ if ($selectedSection === false && $sections && !$sectionRequested) {
 }
 
 $students = [];
-if ($selectedSection !== false && $dateIsValid) {
+if ($selectedSection !== false && $dateFormatIsValid) {
     $validWeekday = $pdo->prepare(
         'SELECT 1 FROM Section_Meeting WHERE section_ID = ? AND day_Of_Week = ? LIMIT 1'
     );
