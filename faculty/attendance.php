@@ -19,13 +19,11 @@ $message = '';
 
 $sectionQuery = $pdo->prepare(
     "SELECT s.section_ID, s.section_Number, c.course_Number, c.title, t.name AS term,
-            t.start_Date, t.end_Date, GROUP_CONCAT(DISTINCT m.day_Of_Week ORDER BY FIELD(m.day_Of_Week,'Mon','Tue','Wed','Thu','Fri','Sat','Sun')) AS meeting_days
+            t.start_Date, t.end_Date
      FROM Section s
      JOIN Course c ON c.course_ID = s.course_ID
      JOIN Term t ON t.term_ID = s.term_ID
-     LEFT JOIN Section_Meeting m ON m.section_ID = s.section_ID
      WHERE s.faculty_ID = ? AND s.status <> 'Cancelled'
-     GROUP BY s.section_ID, s.section_Number, c.course_Number, c.title, t.name, t.start_Date, t.end_Date
      ORDER BY t.start_Date DESC, c.course_Number, s.section_Number"
 );
 $sectionQuery->execute([$facultyId]);

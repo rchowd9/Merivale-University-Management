@@ -12,12 +12,13 @@ $courses = $pdo->query(
              JOIN Course pc ON pc.course_ID = p.prerequisite_ID
              JOIN Department pd ON pd.department_ID = pc.department_ID
              WHERE p.course_ID = c.course_ID) AS prerequisites,
-            (SELECT GROUP_CONCAT(CONCAT(cd.code, ' ', cc.course_Number)
+            (SELECT GROUP_CONCAT(DISTINCT CONCAT(cd.code, ' ', cc.course_Number)
                 ORDER BY cd.code, cc.course_Number SEPARATOR ', ')
              FROM Course_Corequisite co
-             JOIN Course cc ON cc.course_ID = co.corequisite_ID
+             JOIN Course cc ON cc.course_ID =
+                CASE WHEN co.course_ID = c.course_ID THEN co.corequisite_ID ELSE co.course_ID END
              JOIN Department cd ON cd.department_ID = cc.department_ID
-             WHERE co.course_ID = c.course_ID) AS corequisites
+             WHERE co.course_ID = c.course_ID OR co.corequisite_ID = c.course_ID) AS corequisites
      FROM Course c
      JOIN Department d ON d.department_ID = c.department_ID
      ORDER BY d.code, c.course_Number"
