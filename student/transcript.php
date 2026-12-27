@@ -65,7 +65,7 @@ page_start('Transcript & Courses', 'Student', 'student/transcript.php', $student
             <td><?= e($course['code'] . ' ' . $course['course_Number'] . ': ' . $course['title']) ?></td>
             <td><?= e($course['section_Number']) ?></td>
             <td><?= e($course['credits']) ?></td>
-            <td><?= e($course['grade'] ?? '—') ?></td>
+            <td><?= e($course['grade'] ?? '-') ?></td>
         </tr>
     <?php endforeach; ?>
     </tbody>

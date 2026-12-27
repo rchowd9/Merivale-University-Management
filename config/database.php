@@ -22,9 +22,9 @@ try {
     http_response_code(503);
     header('Content-Type: text/html; charset=UTF-8');
     exit(
-        '<!doctype html><html lang="en"><meta charset="utf-8"><title>Database unavailable</title>' .
+        '<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Database unavailable</title></head><body>' .
         '<h1>Database unavailable</h1>' .
         '<p>Start MySQL in the XAMPP Control Panel, then verify DB_HOST, DB_PORT, DB_NAME, DB_USER, and DB_PASSWORD.</p>' .
-        '<p>If the database has not been created yet, create it and import schema.sql.</p></html>'
+        '<p>If the database has not been created yet, create it and import schema.sql.</p></body></html>'
     );
 }
