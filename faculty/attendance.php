@@ -11,7 +11,7 @@ $_SESSION['attendance_token'] ??= bin2hex(random_bytes(32));
 $today = (new DateTimeImmutable('today', new DateTimeZone('America/New_York')))->format('Y-m-d');
 $sectionValue = $_POST['section_id'] ?? $_GET['section_id'] ?? '';
 $sectionId = is_scalar($sectionValue) ? filter_var($sectionValue, FILTER_VALIDATE_INT) : false;
-$sectionRequested = $sectionId !== false;
+$sectionRequested = array_key_exists('section_id', $_POST) || array_key_exists('section_id', $_GET);
 $dateValue = $_POST['attendance_date'] ?? $_GET['attendance_date'] ?? $today;
 $dateValue = is_string($dateValue) ? $dateValue : '';
 $selectedDate = DateTimeImmutable::createFromFormat('!Y-m-d', $dateValue);
