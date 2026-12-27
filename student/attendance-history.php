@@ -16,8 +16,6 @@ if ($role === 'Student') {
     require_faculty_identity($pdo);
     $conditions[] = 's.faculty_ID = ?';
     $params[] = (int) $_SESSION['user_id'];
-} else {
-    // require_role() has already revalidated the administrator's account.
 }
 
 $sql = "SELECT a.attendance_Date, a.status, t.name AS term, d.code, c.course_Number, c.title,
