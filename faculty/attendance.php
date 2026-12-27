@@ -11,6 +11,7 @@ $_SESSION['attendance_token'] ??= bin2hex(random_bytes(32));
 $today = (new DateTimeImmutable('today', new DateTimeZone('America/New_York')))->format('Y-m-d');
 $sectionValue = $_POST['section_id'] ?? $_GET['section_id'] ?? '';
 $sectionId = is_scalar($sectionValue) ? filter_var($sectionValue, FILTER_VALIDATE_INT) : false;
+$sectionRequested = $sectionId !== false;
 $dateValue = $_POST['attendance_date'] ?? $_GET['attendance_date'] ?? $today;
 $dateValue = is_string($dateValue) ? $dateValue : '';
 $selectedDate = DateTimeImmutable::createFromFormat('!Y-m-d', $dateValue);
@@ -35,9 +36,11 @@ foreach ($sections as $section) {
         break;
     }
 }
-if ($selectedSection === false && $sections) {
+if ($selectedSection === false && $sections && !$sectionRequested) {
     $selectedSection = $sections[0];
     $sectionId = (int) $selectedSection['section_ID'];
+} elseif ($sectionRequested && $selectedSection === false) {
+    $message = 'Select one of your assigned sections.';
 }
 
 $students = [];
