@@ -1,13 +1,8 @@
 <?php
 require_once __DIR__ . '/../includes/layout.php';
-require_role(['Student', 'Faculty', 'Admin']);
+require_role(['Student']);
 require_once __DIR__ . '/../config/database.php';
-if ($_SESSION['user_type'] === 'Faculty') {
-    require_once __DIR__ . '/../includes/faculty-access.php';
-    require_faculty_identity($pdo);
-}
 header('Cache-Control: no-store, private');
-$role = $_SESSION['user_type'];
 
 $courses = $pdo->query(
     "SELECT d.code, c.course_Number, c.title, c.description, c.credits,
@@ -28,7 +23,7 @@ $courses = $pdo->query(
      ORDER BY d.code, c.course_Number"
 )->fetchAll(PDO::FETCH_ASSOC);
 
-page_start('Course Catalog', $role, 'student/courses.php', (int) $_SESSION['user_id'], true);
+page_start('Course Catalog', 'Student', 'student/courses.php', (int) $_SESSION['user_id'], true);
 ?>
 <p>Course prerequisites include the minimum required grade. Corequisites must be taken alongside the course.</p>
 <?php if (!$courses): ?><p>No courses are currently listed.</p><?php else: ?>

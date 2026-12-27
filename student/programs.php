@@ -1,13 +1,8 @@
 <?php
 require_once __DIR__ . '/../includes/layout.php';
-require_role(['Student', 'Faculty', 'Admin']);
+require_role(['Student']);
 require_once __DIR__ . '/../config/database.php';
-if ($_SESSION['user_type'] === 'Faculty') {
-    require_once __DIR__ . '/../includes/faculty-access.php';
-    require_faculty_identity($pdo);
-}
 header('Cache-Control: no-store, private');
-$role = $_SESSION['user_type'];
 
 $programs = $pdo->query(
     'SELECT d.code, d.name, COUNT(c.course_ID) AS course_count
@@ -17,7 +12,7 @@ $programs = $pdo->query(
      ORDER BY d.name'
 )->fetchAll(PDO::FETCH_ASSOC);
 
-page_start('Programs', $role, 'student/programs.php', (int) $_SESSION['user_id'], true);
+page_start('Programs', 'Student', 'student/programs.php', (int) $_SESSION['user_id'], true);
 ?>
 <p>Programs are represented by academic departments in the current catalog.</p>
 <?php if (!$programs): ?><p>No programs are currently listed.</p><?php else: ?>

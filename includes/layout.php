@@ -10,20 +10,18 @@ function page_start(string $title, string $role, string $current, int $userId, b
         $links['student/courses.php'] = 'Courses';
         $links['student/programs.php'] = 'Programs';
         $links['student/transcript.php'] = 'Transcript & Courses';
-        $links['student/attendance-history.php'] = 'Attendance History';
+        $links['attendance-history.php'] = 'Attendance History';
     }
     if ($role === 'Faculty') $links += [
         'faculty/roster.php' => 'Rosters',
         'faculty/attendance.php' => 'Attendance',
-        'student/attendance-history.php' => 'Attendance History',
+        'attendance-history.php' => 'Attendance History',
     ];
     if ($role === 'Admin') $links += [
         'admin/create-user.php' => 'Create User',
         'admin/update-user.php' => 'Update User',
         'admin/master-schedule.php' => 'Schedule',
-        'student/courses.php' => 'Courses',
-        'student/programs.php' => 'Programs',
-        'student/attendance-history.php' => 'Attendance History',
+        'attendance-history.php' => 'Attendance History',
     ];
     ?><!DOCTYPE html>
 <html lang="en">

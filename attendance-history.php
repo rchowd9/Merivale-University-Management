@@ -1,7 +1,7 @@
 <?php
-require_once __DIR__ . '/../includes/layout.php';
+require_once __DIR__ . '/includes/layout.php';
 require_role(['Student', 'Faculty', 'Admin']);
-require_once __DIR__ . '/../config/database.php';
+require_once __DIR__ . '/config/database.php';
 header('Cache-Control: no-store, private');
 header('X-Robots-Tag: noindex, nofollow');
 
@@ -12,7 +12,7 @@ if ($role === 'Student') {
     $conditions[] = 'a.student_ID = ?';
     $params[] = (int) $_SESSION['user_id'];
 } elseif ($role === 'Faculty') {
-    require_once __DIR__ . '/../includes/faculty-access.php';
+    require_once __DIR__ . '/includes/faculty-access.php';
     require_faculty_identity($pdo);
     $conditions[] = 's.faculty_ID = ?';
     $params[] = (int) $_SESSION['user_id'];
@@ -34,7 +34,7 @@ $historyQuery = $pdo->prepare($sql);
 $historyQuery->execute($params);
 $history = $historyQuery->fetchAll(PDO::FETCH_ASSOC);
 
-page_start('Attendance History', $role, 'student/attendance-history.php', (int) $_SESSION['user_id'], true);
+page_start('Attendance History', $role, 'attendance-history.php', (int) $_SESSION['user_id'], true);
 ?>
 <?php if (!$history): ?>
     <p>No attendance records are available.</p>
