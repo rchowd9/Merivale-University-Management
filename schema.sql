@@ -47,6 +47,13 @@ CREATE TABLE Student (
   FOREIGN KEY (department_ID) REFERENCES Department (department_ID)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
+CREATE TABLE Student_Minor (
+  student_ID    INT UNSIGNED PRIMARY KEY,
+  department_ID INT UNSIGNED NOT NULL,
+  FOREIGN KEY (student_ID) REFERENCES Student (user_ID),
+  FOREIGN KEY (department_ID) REFERENCES Department (department_ID)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
 CREATE TABLE Faculty (
   user_ID       INT UNSIGNED PRIMARY KEY,
   department_ID INT UNSIGNED NOT NULL,
