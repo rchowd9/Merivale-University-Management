@@ -1,6 +1,6 @@
 <?php
 declare(strict_types=1);
-namespace Northbridge\Academic;
+namespace Merivale\Academic;
 require_once __DIR__.'/../graduate/Identity.php';
 require_once __DIR__.'/rebuild-registrar.php';
 require_once __DIR__.'/program-subjects.php';
@@ -67,7 +67,7 @@ final class DegreeAuditService
         $course=$this->course($code,$version);$key=$code.($version && $version!=='2026-2027'?'@'.$version:'');
         $term??=$this->currentTerm;
         $facts=CourseAttributes::forTerm($course['reviewedProperties']??null,$term);
-        $course['description']=($version && $version!=='2026-2027' && ($course['origin']??null)!=='northbridge-version') ? 'A verified description for this historical course version is not yet available.' : ($course['description']??$this->metadata[$code]['displayDescription']??'A verified description is not yet available.');
+        $course['description']=($version && $version!=='2026-2027' && ($course['origin']??null)!=='merivale-version') ? 'A verified description for this historical course version is not yet available.' : ($course['description']??$this->metadata[$code]['displayDescription']??'A verified description is not yet available.');
         $course['prerequisiteRule']=$course['prerequisiteRule']??['type'=>'review-required'];
         $course['attributeTerm']=$term;
         $course['attributes']=$facts===null?[]:array_keys($this->attributes[$key][$term]??[]);
