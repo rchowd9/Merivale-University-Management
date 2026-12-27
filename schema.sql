@@ -94,6 +94,15 @@ CREATE TABLE Course_Prerequisite (
   FOREIGN KEY (prerequisite_ID) REFERENCES Course (course_ID)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
+CREATE TABLE Course_Corequisite (
+  course_ID       INT UNSIGNED NOT NULL,
+  corequisite_ID  INT UNSIGNED NOT NULL,
+  PRIMARY KEY (course_ID, corequisite_ID),
+  FOREIGN KEY (course_ID) REFERENCES Course (course_ID),
+  FOREIGN KEY (corequisite_ID) REFERENCES Course (course_ID),
+  CHECK (course_ID <> corequisite_ID)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
 CREATE TABLE Room (
   room_ID     INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
   building    VARCHAR(80) NOT NULL,
@@ -143,6 +152,20 @@ CREATE TABLE Enrollment (
   FOREIGN KEY (student_ID) REFERENCES Student (user_ID),
   FOREIGN KEY (section_ID) REFERENCES Section (section_ID),
   CHECK (grade IS NULL OR status = 'Completed')
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+CREATE TABLE Attendance (
+  attendance_ID  BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  student_ID     INT UNSIGNED NOT NULL,
+  section_ID     INT UNSIGNED NOT NULL,
+  attendance_Date DATE NOT NULL,
+  status         ENUM('Present','Absent','Excused') NOT NULL,
+  marked_by      INT UNSIGNED NOT NULL,
+  marked_At      TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  UNIQUE KEY uq_attendance_student_section_date (student_ID, section_ID, attendance_Date),
+  KEY ix_attendance_section_date (section_ID, attendance_Date),
+  FOREIGN KEY (student_ID, section_ID) REFERENCES Enrollment (student_ID, section_ID),
+  FOREIGN KEY (marked_by) REFERENCES Faculty (user_ID)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
 CREATE TABLE Hold (
