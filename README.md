@@ -54,6 +54,8 @@ php tests\registration_test.php
 php tests\attendance-simulation.php
 ```
 
+Manual login form scenarios are listed in [tests/login-test-cases.md](tests/login-test-cases.md).
+
 ## Project layout
 
 - `admin/` - administrator pages
