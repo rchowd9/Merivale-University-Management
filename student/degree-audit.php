@@ -1,4 +1,4 @@
-<?php
+﻿<?php
 declare(strict_types=1);
 require_once __DIR__.'/../includes/layout.php';
 require_role(['Student']);
@@ -13,10 +13,10 @@ try {
     if($q->fetchColumn()==='Graduate'){
         require_once __DIR__.'/../includes/graduate/Registrar.php';
         $timeline=require __DIR__.'/../config/academic-timeline.php';
-        $audit=(new \Northbridge\Graduate\Registrar($pdo,(int)$_SESSION['user_id']))->audit(\Northbridge\Graduate\Repository::term($timeline['current_semester']));
+        $audit=(new \Merivale\Graduate\Registrar($pdo,(int)$_SESSION['user_id']))->audit(\Merivale\Graduate\Repository::term($timeline['current_semester']));
         $graduateAudit=true;
     }else{
-    $service=new \Northbridge\Academic\DegreeAuditService($pdo);
+    $service=new \Merivale\Academic\DegreeAuditService($pdo);
     // The authenticated identity is the only accepted student selector.
     $audit=$service->audit((int)$_SESSION['user_id']);
     }
@@ -26,5 +26,5 @@ finally {if ($pdo->inTransaction()) $pdo->rollBack();}
 page_start('Degree Audit','Student','student/degree-audit.php');
 ?>
 <link rel="stylesheet" href="<?=e(app_url('assets/css/degree-audit.css'))?>">
-<?php if ($error):?><p class="alert error" role="alert"><?=e($error)?></p><?php elseif ($audit): if($graduateAudit??false){require __DIR__.'/../includes/graduate/view.php';}else{\Northbridge\Academic\worksheet_render($audit,$service);}endif;?>
+<?php if ($error):?><p class="alert error" role="alert"><?=e($error)?></p><?php elseif ($audit): if($graduateAudit??false){require __DIR__.'/../includes/graduate/view.php';}else{\Merivale\Academic\worksheet_render($audit,$service);}endif;?>
 <?php page_end(); ?>

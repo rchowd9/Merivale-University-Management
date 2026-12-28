@@ -1,4 +1,4 @@
-<?php
+﻿<?php
 declare(strict_types=1);
 require_once __DIR__.'/faculty-schedule.php';
 require_once __DIR__.'/graduate/Identity.php';
@@ -36,6 +36,6 @@ function faculty_section_roster(PDO $pdo, int $facultyID, int $semesterID, int $
         ORDER BY u.last_Name,u.first_Name,u.middle_Name,s.student_ID");
     $q->execute([$crn,$semesterID,$crn,$semesterID,$crn,$semesterID]);
     $rows=$q->fetchAll();$history=[];$enrolled=[];foreach($rows as$i=>$row){$row=array_replace($section,$row);if($row['history_Record'])$history[$i]=$row;else $enrolled[$i]=$row;}
-    $history=\Northbridge\Graduate\CreditRecording::attempts($pdo,$history);$enrolled=\Northbridge\Graduate\CreditRecording::enrollments($pdo,$enrolled);foreach($history+$enrolled as$i=>$row)$rows[$i]=$row;
-    foreach($rows as&$row)if($row['student_Type']==='Graduate'){try{$graduateTerm=\Northbridge\Graduate\Repository::term($section['semester_Name']);if($graduateTerm===null)throw new DomainException('The roster academic term requires review.');$identity=(new \Northbridge\Graduate\Identity($pdo))->student((int)$row['student_ID'],$graduateTerm);$row['major_Name']=$identity?$identity['program']['program_Name']:'Legacy association: '.$row['major_Name'];}catch(DomainException){$row['major_Name']='Graduate program requires review';}}unset($row);return $rows;
+    $history=\Merivale\Graduate\CreditRecording::attempts($pdo,$history);$enrolled=\Merivale\Graduate\CreditRecording::enrollments($pdo,$enrolled);foreach($history+$enrolled as$i=>$row)$rows[$i]=$row;
+    foreach($rows as&$row)if($row['student_Type']==='Graduate'){try{$graduateTerm=\Merivale\Graduate\Repository::term($section['semester_Name']);if($graduateTerm===null)throw new DomainException('The roster academic term requires review.');$identity=(new \Merivale\Graduate\Identity($pdo))->student((int)$row['student_ID'],$graduateTerm);$row['major_Name']=$identity?$identity['program']['program_Name']:'Legacy association: '.$row['major_Name'];}catch(DomainException){$row['major_Name']='Graduate program requires review';}}unset($row);return $rows;
 }

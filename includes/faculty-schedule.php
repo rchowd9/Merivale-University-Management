@@ -1,4 +1,4 @@
-<?php
+﻿<?php
 
 require_once __DIR__ . '/meeting-schedule.php';
 require_once __DIR__ . '/schedule.php';
@@ -27,7 +27,7 @@ function faculty_schedule_meetings(PDO $pdo, int $facultyID, string $semester, ?
                   mt.start_Time, cs.course_ID, cs.CRN"
     );
     $statement->execute([$facultyID, $semester, $semesterID, $semesterID]);
-    $rows = graduate_schedule_review_rows($pdo,academic_portal_source_labels($pdo,\Northbridge\Graduate\CreditRecording::sections($pdo,$statement->fetchAll())));
+    $rows = graduate_schedule_review_rows($pdo,academic_portal_source_labels($pdo,\Merivale\Graduate\CreditRecording::sections($pdo,$statement->fetchAll())));
     foreach ($rows as &$row) $row['available_Seats'] = !empty($row['section_cancelled'])?0:(int)($row['section_capacity']??SCHEDULE_MAXIMUM_SEATS) - (int) $row['enrolled_Students'];
     unset($row);
     return $rows;

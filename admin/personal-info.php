@@ -1,4 +1,4 @@
-<?php
+﻿<?php
 
 require_once __DIR__ . '/../includes/layout.php';
 require_once __DIR__ . '/../config/database.php';
@@ -66,7 +66,7 @@ page_start('My Profile', 'Admin', 'admin/personal-information.php', (int) $accou
             <dl class="profile-fields">
                 <div><dt>User ID</dt><dd><?= e($account['user_ID']) ?></dd></div>
                 <div><dt>Role</dt><dd>Admin</dd></div>
-                <div><dt>University</dt><dd>Northbridge University</dd></div>
+                <div><dt>University</dt><dd>Merivale University</dd></div>
             </dl>
         </aside>
     </div>

@@ -1,4 +1,4 @@
-<?php
+﻿<?php
 declare(strict_types=1);
 require_once __DIR__.'/faculty-attendance.php';
 require_once __DIR__.'/account/Access.php';
@@ -16,7 +16,7 @@ final class FacultyAttendanceCorrections
     public function review(int $crn,int $semesterID,string $date,bool $lock=false):array
     {
         if($lock&&!$this->pdo->inTransaction())throw new LogicException('Attendance correction lock needs a transaction.');
-        if(!\Northbridge\Account\Access::permitted($this->pdo,$this->facultyID,$lock))throw new FacultyAttendanceDenied('Your account cannot change attendance. Sign in again or contact an administrator.');
+        if(!\Merivale\Account\Access::permitted($this->pdo,$this->facultyID,$lock))throw new FacultyAttendanceDenied('Your account cannot change attendance. Sign in again or contact an administrator.');
         $v=$this->attendance->view($crn,$semesterID,$lock);
         $day=DateTimeImmutable::createFromFormat('!Y-m-d',$date,$this->attendance->now()->getTimezone());
         if(!$day||$day->format('Y-m-d')!==$date)throw new FacultyAttendanceDenied('Select a valid recorded class date.');

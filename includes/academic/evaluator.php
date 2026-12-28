@@ -1,6 +1,6 @@
-<?php
+﻿<?php
 declare(strict_types=1);
-namespace Northbridge\Academic;
+namespace Merivale\Academic;
 
 /** Pure pilot service. Inputs must come from a reviewed registrar adapter, never a request body. */
 final class Evidence

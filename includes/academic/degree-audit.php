@@ -1,4 +1,4 @@
-<?php
+﻿<?php
 declare(strict_types=1);
 namespace Merivale\Academic;
 require_once __DIR__.'/../graduate/Identity.php';
@@ -113,7 +113,7 @@ final class DegreeAuditService
         $q=$this->pdo->prepare('SELECT s.student_ID,s.student_Type,s.student_Year,u.first_Name,u.middle_Name,u.last_Name,m.major_Name FROM Student s JOIN User u ON u.user_ID=s.student_ID LEFT JOIN Major m ON m.major_ID=s.major_ID WHERE s.student_ID=?');$q->execute([$sid]);$person=$q->fetch();
         if (!$person) return null;
         if ($person['student_Type']!=='Undergraduate') return ['person'=>$person,'availability'=>'graduate-not-configured'];
-        $q=$this->pdo->prepare('SELECT major_ID FROM Student WHERE student_ID=?');$q->execute([$sid]);\Northbridge\Graduate\Identity::exclude($this->pdo,(int)$q->fetchColumn());
+        $q=$this->pdo->prepare('SELECT major_ID FROM Student WHERE student_ID=?');$q->execute([$sid]);\Merivale\Graduate\Identity::exclude($this->pdo,(int)$q->fetchColumn());
         if($person['major_Name']===null&&!(($replacement['kind']??null)==='major'&&($replacement['operation']??null)==='add'))return ['person'=>$person,'availability'=>'major-not-declared'];
         $raw=$this->registrar->student($sid,true);
         if ($raw===null) return ['person'=>$person,'availability'=>'undergraduate-record-needs-review'];
@@ -148,7 +148,7 @@ final class DegreeAuditService
         }
         if ($allocation) {
             $student['majorCourseCodes']=array_keys($allocation);
-            $student['majorAllocationApproval']=['status'=>'approved','scope'=>'major-allocation','approvalId'=>'live-audit-'.$sid,'approvedBy'=>'Northbridge evaluated completed-course allocation','approvedAt'=>(new \DateTimeImmutable('now',new \DateTimeZone('America/New_York')))->format('Y-m-d'),'studentId'=>$sid];
+            $student['majorAllocationApproval']=['status'=>'approved','scope'=>'major-allocation','approvalId'=>'live-audit-'.$sid,'approvedBy'=>'Merivale evaluated completed-course allocation','approvedAt'=>(new \DateTimeImmutable('now',new \DateTimeZone('America/New_York')))->format('Y-m-d'),'studentId'=>$sid];
         }
         foreach ($minors as $name) {
             $rights=null;try{$rights=(new CourseVersions($this->pdo))->program($sid,$name,'minor',$this->currentTerm,$replacement!==null&&$replacement['kind']==='minor'&&($replacement['new']??null)===$name);}catch(\DomainException){}$program=$rights['program']??null;$package=$rights['package']??null;$packageMetadata=[];foreach($package['metadata']??[]as$m)$packageMetadata[$m['courseCode']]=$m;$engine=new CurriculumEvaluator($packageMetadata,$package['programs']??[]);

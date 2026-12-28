@@ -1,4 +1,4 @@
-<?php
+﻿<?php
 declare(strict_types=1);
 require_once __DIR__.'/section-status.php';
 
@@ -39,9 +39,9 @@ function academic_portal_source_labels(PDO $pdo,array $rows): array
         $capacity=filter_var($official['capacity']??null,FILTER_VALIDATE_INT,['options'=>['min_range'=>1,'max_range'=>10]]);
         if ($capacity===false) throw new RuntimeException('Invalid imported section capacity.');
         $r['section_capacity']=$capacity;
-        $r['northbridge_created']=!empty($official['northbridgeCreation']);
-        $northbridgeOnly=($official['sourceRelationship']??null)==='northbridge-only-in-person-pattern';
-        if ($northbridgeOnly && $source['official_CRN']!==null) throw new RuntimeException('Northbridge-only section cannot have an official Old Westbury CRN.');
+        $r['merivale_created']=!empty($official['merivaleCreation']);
+        $merivaleOnly=($official['sourceRelationship']??null)==='merivale-only-in-person-pattern';
+        if ($merivaleOnly && $source['official_CRN']!==null) throw new RuntimeException('Merivale-only section cannot have an official Old Westbury CRN.');
         // A source offering may inform multiple local sections; only the local CRN is unique.
         $r['source_official_CRN']=$source['official_CRN'];
         $r['display_CRN']=(string)$r['CRN'];
@@ -61,7 +61,7 @@ function academic_portal_source_labels(PDO $pdo,array $rows): array
                 $end=\DateTimeImmutable::createFromFormat('!Hi',str_pad((string)$m['endTime'],4,'0',STR_PAD_LEFT));
                 if (!$begin || !$end) throw new RuntimeException('Invalid imported meeting time.');
                 $label=implode('/',$labels);$starts[]=$label.' '.$begin->format('g:i A');$ends[]=$label.' '.$end->format('g:i A');
-                $periods[]=$label.' '.$begin->format('H:i').'-'.$end->format('H:i').' ('.$m['startDate'].'–'.$m['endDate'].')';
+                $periods[]=$label.' '.$begin->format('H:i').'-'.$end->format('H:i').' ('.$m['startDate'].'â€“'.$m['endDate'].')';
             }
             $r['time_Slot_Day']=implode('/',array_keys($dayLabels))?:'TBA';
             $r['time_Slot_Period']=implode('; ',array_unique($periods))?:'TBA / untimed';

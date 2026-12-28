@@ -1,4 +1,4 @@
-<?php
+﻿<?php
 declare(strict_types=1);
 require_once __DIR__.'/faculty-attendance.php';
 require_once __DIR__.'/environment.php';
@@ -50,13 +50,13 @@ final class AttendanceSimulation
         if(PHP_SAPI!=='cli')throw new DomainException('Attendance simulation is available only to the local project operator CLI.');
         $mode=(string)runtime_value('APP_ENV','local');
         if(!in_array($mode,['local','demo','test','testing'],true))throw new DomainException('Attendance simulation is disabled in staging and production.');
-        $file=(string)runtime_value('NORTHBRIDGE_ATTENDANCE_SIMULATION_AUTH_FILE','');
-        $hash=(string)runtime_value('NORTHBRIDGE_ATTENDANCE_SIMULATION_AUTH_SHA256','');
+        $file=(string)runtime_value('MERIVALE_ATTENDANCE_SIMULATION_AUTH_FILE','');
+        $hash=(string)runtime_value('MERIVALE_ATTENDANCE_SIMULATION_AUTH_SHA256','');
         $real=$file!==''?realpath($file):false;$web=realpath(dirname(__DIR__));
         if(!$real||!is_file($real)||!is_readable($real)||($web&&str_starts_with($real,$web.DIRECTORY_SEPARATOR))||((fileperms($real)&0077)!==0)||!preg_match('/^[a-f0-9]{64}$/D',$hash)||!hash_equals($hash,hash_file('sha256',$real)))throw new DomainException('A private, unchanged project attendance authorization is required.');
         $a=json_decode(file_get_contents($real),true,512,JSON_THROW_ON_ERROR);
         $now=new DateTimeImmutable('now',new DateTimeZone('UTC'));
-        if(($a['version']??null)!==1||($a['scope']??null)!=='fictional-northbridge-attendance'||($a['revoked']??true)!==false||($a['ownerApproved']??false)!==true||($a['historicalRoster']??'')!=='current-roster-simulation-not-observed-history'||!isset($a['notBefore'],$a['expiresAt'])||$now<new DateTimeImmutable($a['notBefore'])||$now>=new DateTimeImmutable($a['expiresAt']))throw new DomainException('Project attendance authority is expired, revoked or invalid.');
+        if(($a['version']??null)!==1||($a['scope']??null)!=='fictional-merivale-attendance'||($a['revoked']??true)!==false||($a['ownerApproved']??false)!==true||($a['historicalRoster']??'')!=='current-roster-simulation-not-observed-history'||!isset($a['notBefore'],$a['expiresAt'])||$now<new DateTimeImmutable($a['notBefore'])||$now>=new DateTimeImmutable($a['expiresAt']))throw new DomainException('Project attendance authority is expired, revoked or invalid.');
         $target=$this->pdo->query('SELECT DATABASE() db,@@server_uuid uuid,@@port port')->fetch();
         if(($a['database']??'')!==$target['db']||($a['serverUUID']??'')!==$target['uuid']||($a['port']??0)!==(int)$target['port'])throw new DomainException('Project attendance authority does not match this isolated target.');
         if(!hash_equals((string)($a['codeSHA256']??''),hash_file('sha256',__FILE__))||!hash_equals((string)($a['windowSHA256']??''),hash_file('sha256',__DIR__.'/faculty-attendance.php'))||!hash_equals((string)($a['exceptionsSHA256']??''),hash_file('sha256',__DIR__.'/../config/attendance-review.php')))throw new DomainException('Attendance implementation or exception policy changed; re-review authority.');

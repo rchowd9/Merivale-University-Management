@@ -1,5 +1,5 @@
-/* Shared portal presentation;
-Northbridge's existing colors and Arial family. */
+﻿/* Shared portal presentation;
+Merivale's existing colors and Arial family. */
 body.portal-ui{
     --nb-navy:#1f3152;
     --nb-gold:#d6a800;
@@ -363,7 +363,7 @@ body.portal-ui{
         font-size:22px
     }
     .portal-ui .portal-nav-toggle[aria-expanded=true]:after{
-        content:'−'
+        content:'âˆ’'
     }
     .portal-ui .sidebar a,.portal-ui .sidebar summary{
         padding-top:12px;

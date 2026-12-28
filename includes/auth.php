@@ -1,4 +1,4 @@
-<?php
+﻿<?php
 
 require_once __DIR__ . '/bootstrap.php';
 
@@ -22,7 +22,7 @@ function require_login(): void
     $account = $statement->fetch(PDO::FETCH_ASSOC);
     $current = $account['user_Password'] ?? null;
     require_once __DIR__.'/account/Access.php';
-    try {$accessAllowed=$account && \Northbridge\Account\Access::decision($account,\Northbridge\Account\Access::state($pdo,(int)$_SESSION['user_id']))['allowed'];}
+    try {$accessAllowed=$account && \Merivale\Account\Access::decision($account,\Merivale\Account\Access::state($pdo,(int)$_SESSION['user_id']))['allowed'];}
     catch (Throwable) {$accessAllowed=false;}
 
     if (!$current || !$accessAllowed || (int)($account['lock_var'] ?? 1) !== 0

@@ -1,4 +1,4 @@
-<?php
+﻿<?php
 
 require_once __DIR__ . '/academic-timeline.php';
 require_once __DIR__ . '/academic-portal.php';
@@ -112,7 +112,7 @@ function schedule_sections(PDO $pdo, int $semesterID, bool $lock = false): array
          ORDER BY cs.course_ID, cs.section_No, cs.CRN" . ($lock ? ' FOR UPDATE' : '')
     );
     $stmt->execute([$semesterID]);
-    $rows = academic_portal_source_labels($pdo,\Northbridge\Graduate\CreditRecording::sections($pdo,$stmt->fetchAll()));
+    $rows = academic_portal_source_labels($pdo,\Merivale\Graduate\CreditRecording::sections($pdo,$stmt->fetchAll()));
     foreach ($rows as &$row) {
         $row['maximum_Seats'] = (int)($row['section_capacity']??SCHEDULE_MAXIMUM_SEATS);
         $row['available_Seats'] = !empty($row['section_cancelled'])?0:$row['maximum_Seats'] - (int)$row['enrolled_Students'];
