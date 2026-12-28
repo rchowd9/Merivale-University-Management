@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1942" height="809" viewBox="0 0 1942 809">
+  <rect width="1942" height="809" fill="#dbe8dc"/>
+  <rect y="560" width="1942" height="249" fill="#8aaa78"/>
+  <rect x="305" y="230" width="1332" height="370" rx="8" fill="#b56f55"/>
+  <rect x="355" y="280" width="1232" height="320" fill="#d8b58a"/>
+  <rect x="790" y="155" width="362" height="445" fill="#9f604a"/>
+  <polygon points="760,155 971,55 1182,155" fill="#6d3f33"/>
+  <rect x="865" y="205" width="212" height="395" fill="#704738"/>
+  <rect x="895" y="250" width="152" height="350" fill="#e7d1ad"/>
+  <g fill="#6f7f56">
+    <circle cx="190" cy="500" r="110"/><circle cx="1752" cy="510" r="125"/>
+  </g>
+  <g fill="#3f5a43">
+    <rect x="180" y="500" width="20" height="170"/><rect x="1742" y="510" width="20" height="160"/>
+  </g>
+  <text x="971" y="720" text-anchor="middle" fill="#334a35" font-family="Arial, sans-serif" font-size="54" font-weight="700">Merivale University</text>
+</svg>
