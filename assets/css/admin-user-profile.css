@@ -1,4 +1,4 @@
-﻿/* User Profile only; retain the shared Merivale palette and controls. */
+/* User Profile only; retain the shared Merivale palette and controls. */
 .portal-ui .user-profile-page { width:100%; min-width:0; }
 .portal-ui .user-profile-back { display:inline-block; margin:0 0 16px; }
 .portal-ui .user-profile-name { margin:0 0 24px; }

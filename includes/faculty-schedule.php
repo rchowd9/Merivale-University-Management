@@ -1,4 +1,4 @@
-﻿<?php
+<?php
 
 require_once __DIR__ . '/meeting-schedule.php';
 require_once __DIR__ . '/schedule.php';

@@ -1,4 +1,4 @@
-﻿<?php
+<?php
 
 require_once __DIR__ . '/academic-timeline.php';
 require_once __DIR__ . '/academic-portal.php';

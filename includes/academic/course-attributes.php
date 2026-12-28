@@ -1,4 +1,4 @@
-﻿<?php
+<?php
 declare(strict_types=1);
 namespace Merivale\Academic;
 require_once __DIR__.'/evaluator.php';

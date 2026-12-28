@@ -1,4 +1,4 @@
-﻿/* Search appears inside existing section dropdowns, using Merivale colors. */
+/* Search appears inside existing section dropdowns, using Merivale colors. */
 [data-section-selection] .section-search-picker { position:relative; }
 .portal-ui .content [data-section-selection] .section-search-trigger,
 .portal-ui .content [data-section-selection] .section-search-trigger:hover {

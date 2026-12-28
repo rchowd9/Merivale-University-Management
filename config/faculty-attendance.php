@@ -1,4 +1,4 @@
-﻿<?php
+<?php
 declare(strict_types=1);
 $university=require __DIR__.'/registration-windows.php';
 // System Manual #47: the section's reviewed dated meetings determine its day/period.
