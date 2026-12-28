@@ -1,8 +1,7 @@
 # Login test cases
 
-Run these checks in a non-production environment using test accounts. Replace the
-example addresses and password placeholders with values for your test setup; do
-not use or record real users' passwords.
+Run these checks in a non-production environment. The sample accounts below
+are development-only; never use them in production or with real user data.
 
 ## Sample student accounts
 
