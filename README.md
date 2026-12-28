@@ -1,20 +1,66 @@
-# Merivale-University-Management
+# Merivale University Management
 
-## Local database setup
+A PHP and MySQL university portal for administration, students, faculty, and statistics staff.
 
-Start **MySQL** from the XAMPP Control Panel before opening the application. By default,
-the app connects to `127.0.0.1:3306` using database `merivale` and the XAMPP `root`
-account with no password. Create the `merivale` database and import `schema.sql` if
-you have not already done so.
+## Features
 
-For a non-default setup, configure `DB_HOST`, `DB_PORT`, `DB_NAME`, `DB_USER`, and
-`DB_PASSWORD` in the PHP process environment. The app returns a database-unavailable
-page if it cannot connect; the detailed connection error is written to the PHP error log.
+- Role-based administration, faculty, student, and statistics portals
+- Student course catalog, registration, programs, transcripts, and degree audits
+- Faculty rosters, schedules, attendance, and attendance-change history
+- Master schedule and account administration
+- Secure password reset and session-based account access controls
 
-## Academic and attendance pages
+## Requirements
 
-The student course catalog lists course prerequisites and corequisites, and the programs
-page lists academic departments as available programs. Faculty can record attendance for
-their assigned sections; students can view only their own attendance history, faculty can
-view history for their sections, and administrators can view all attendance records.
-Attendance and course corequisite tables are created by `schema.sql`.
+- PHP 8.1 or later
+- MySQL or MariaDB
+- Apache via XAMPP, or another PHP-capable web server
+
+## Local setup
+
+1. Start Apache and MySQL in the XAMPP Control Panel.
+2. Create a MySQL database named `merivale`.
+3. Import `schema.sql`, then optionally import `sampleData.sql`.
+4. Open the project through Apache, for example `http://localhost/Merivale/Merivale-University-Management/`.
+
+The default database settings are:
+
+| Setting | Default |
+| --- | --- |
+| Host | `127.0.0.1` |
+| Port | `3306` |
+| Database | `merivale` |
+| User | `root` |
+| Password | empty |
+
+Override the defaults with `DB_HOST`, `DB_PORT`, `DB_NAME`, `DB_USER`, and `DB_PASSWORD`.
+The application logs database connection failures and shows a database-unavailable page
+when MySQL is not reachable.
+
+## Configuration
+
+Set `MERIVALE_ENV=production` for production error handling. Additional mail and database
+settings are documented in `config/` and `includes/environment.php`.
+
+Do not expose `config/`, `includes/`, `tests/`, or `tools/` to public web users. Apache
+protection is provided in the relevant directories where applicable.
+
+## Tests
+
+Run the available PHP test scripts from the project directory:
+
+```powershell
+php tests\registration_test.php
+php tests\attendance-simulation.php
+```
+
+## Project layout
+
+- `admin/` - administrator pages
+- `faculty/` - faculty pages
+- `student/` - student pages
+- `statistics/` - statistics pages
+- `includes/` - shared application services and page helpers
+- `config/` - environment and business configuration
+- `assets/` - CSS, JavaScript, and images
+- `tools/` - local administrative utilities

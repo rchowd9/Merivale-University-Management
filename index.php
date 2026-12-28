@@ -38,7 +38,7 @@ if (!empty($_SESSION['user_id'])) {
 <main>
 
  <section class="campus-welcome" aria-label="University campus">
-        <img class="campus-photo" src="assets/images/Merivale-campus.png" alt="Illustrative Merivale campus with a brick academic hall, lawns, and autumn trees" fetchpriority="high" width="1942" height="809">
+        <img class="campus-photo" src="assets/images/merivale-campus.svg" alt="Illustrative Merivale campus with a brick academic hall, lawns, and autumn trees" fetchpriority="high" width="1942" height="809">
     </section>
 </main>
 <footer class="welcome-footer">

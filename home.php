@@ -60,7 +60,7 @@ if ($isAdmin):
     ?>
     <div class="admin-home">
         <section class="admin-home-welcome" aria-labelledby="admin-welcome-title">
-            <img class="admin-home-campus" src="<?= e(app_url('assets/images/northbridge-campus.png')) ?>" alt="" width="1942" height="809" fetchpriority="high">
+            <img class="admin-home-campus" src="<?= e(app_url('assets/images/merivale-campus.svg')) ?>" alt="" width="1942" height="809" fetchpriority="high">
             <div class="admin-home-greeting">
             <time datetime="<?= e($today->format('Y-m-d')) ?>"><?= e($today->format('l, F j, Y')) ?></time>
             <h1 id="admin-welcome-title">Welcome back, <?= e($user['first_Name']) ?>!</h1>
