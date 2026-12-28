@@ -2,14 +2,20 @@
 INSERT INTO Department VALUES (1,'CSC','Computer Science'),(2,'MAT','Mathematics');
 
 INSERT INTO User (user_ID,first_Name,last_Name,user_Type) VALUES
- (1001,'Sam','Student','Student'),(2001,'Fran','Faculty','Faculty');
-INSERT INTO Student (user_ID,department_ID) VALUES (1001,1);
+ (1001,'Sam','Student','Student'),(1002,'Alex','Nguyen','Student'),
+ (1003,'Jordan','Patel','Student'),(1004,'Taylor','Rivera','Student'),
+ (2001,'Fran','Faculty','Faculty');
+INSERT INTO Student (user_ID,department_ID) VALUES (1001,1),(1002,1),(1003,1),(1004,1);
 INSERT INTO Faculty VALUES (2001,1);
 -- '!' is not a usable password. To sign in, generate a hash with
 --   php -r "echo password_hash('choose-a-password', PASSWORD_DEFAULT);"
 -- and put it in Login.user_Password for this account.
 INSERT INTO Login (user_ID,user_Email,user_Password,user_Type)
- VALUES (1001,'sam@example.edu','!','Student');
+ VALUES
+ (1001,'sam@example.edu','!','Student'),
+ (1002,'alex.nguyen@merivale.example','$2y$10$qaSb18ySCwpUkxMovjQTpO36JVk9ohSyZGq6862jQhbWN9U9mbFnC','Student'),
+ (1003,'jordan.patel@merivale.example','$2y$10$qsVckVpfLqFBx3hEohFZe.qHbtu7pFiQ.kwsn0JwFQc38E6ozzxIS','Student'),
+ (1004,'taylor.rivera@merivale.example','$2y$10$D6RmiFhnf6YR.MeRp.477.zGHd4LE/sX4h7GRLnpFdx7RhqIQUVQW','Student');
 
 INSERT INTO Term VALUES (1,'Fall 2026','2026-09-01','2026-12-18','2026-04-01','2026-09-08','2026-09-15'),
  (2,'Spring 2027','2027-01-25','2027-05-14','2026-11-01','2027-01-29 23:59','2027-02-05 23:59');

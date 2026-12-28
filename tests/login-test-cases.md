@@ -4,9 +4,26 @@ Run these checks in a non-production environment using test accounts. Replace th
 example addresses and password placeholders with values for your test setup; do
 not use or record real users' passwords.
 
+## Sample student accounts
+
+These development-only accounts are inserted by `sampleData.sql`. Import it
+after `schema.sql` into a fresh development database. The email domain is
+reserved for examples and is not a real mail domain.
+
+| Student | Email | Password |
+| --- | --- | --- |
+| Alex Nguyen | `alex.nguyen@merivale.example` | `SampleStudent!2026A` |
+| Jordan Patel | `jordan.patel@merivale.example` | `SampleStudent!2026B` |
+| Taylor Rivera | `taylor.rivera@merivale.example` | `SampleStudent!2026C` |
+
+Use Alex Nguyen's account for the valid-credentials case. Use the other accounts
+for failed-login cases so repeated incorrect-password attempts do not lock the
+account used for the successful-login check. The login flow locks an account
+after three unsuccessful password attempts.
+
 | ID | Scenario | Email input | Password input | Expected result |
 | --- | --- | --- | --- | --- |
-| LOGIN-01 | Valid credentials | A test account's university email | Its correct password | Sign-in succeeds and redirects to the home page for that account's role. |
+| LOGIN-01 | Valid credentials | `alex.nguyen@merivale.example` | `SampleStudent!2026A` | Sign-in succeeds and redirects to the student home page. |
 | LOGIN-02 | Both fields empty | *(empty)* | *(empty)* | The browser prevents submission because both fields are required. |
 | LOGIN-03 | Email empty | *(empty)* | Any test value | The browser prevents submission because the email is required. |
 | LOGIN-04 | Password empty | A test account's university email | *(empty)* | The browser prevents submission because the password is required. |
