@@ -22,18 +22,18 @@ if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
 
 require_once __DIR__ . '/config/database.php';
 
-$email = is_string($_POST['email'] ?? null) ? trim($_POST['email']) : '';
+$identifier = is_string($_POST['email'] ?? null) ? trim($_POST['email']) : '';
 $password = is_string($_POST['password'] ?? null) ? $_POST['password'] : '';
 
-if ($email === '' || $password === '') {
-    $_SESSION['login_error'] = 'Please enter your email and password.';
+if ($identifier === '' || $password === '') {
+    $_SESSION['login_error'] = 'Please enter your email or username and password.';
     header('Location: ' . $loginURL);
     exit;
 }
 
 require_once __DIR__ . '/includes/login-service.php';
 try {
-    $user = (new PortalLoginService($pdo))->attempt($email, $password, $selectedRole);
+    $user = (new PortalLoginService($pdo))->attempt($identifier, $password, $selectedRole);
 } catch (Throwable $failure) {
     error_log('Login service failed.');
     $_SESSION['login_error'] = 'Sign-in is temporarily unavailable. Please try again later.';
@@ -46,7 +46,7 @@ if (!$user['allowed']) {
         'locked' => 'This account is locked. Contact an administrator.',
         'restricted' => 'Account access is restricted. Contact an administrator.',
         'attempt-limit' => 'Account locked after 3 unsuccessful attempts.',
-        default => 'Invalid email or password.',
+        default => 'Invalid email, username or password.',
     };
     header('Location: ' . $loginURL); exit;
 }

@@ -3,12 +3,17 @@ final class PortalLoginService
 {
     public function __construct(private PDO $pdo) {}
 
-    public function attempt(string $email, string $password, string $role): array
+    public function attempt(string $identifier, string $password, string $role): array
     {
-        $find = $this->pdo->prepare('SELECT l.*, u.first_Name, u.last_Name FROM Login l JOIN User u ON u.user_ID = l.user_ID WHERE l.user_Email = ?');
-        $find->execute([$email]);
-        $user = $find->fetch(PDO::FETCH_ASSOC);
-        if (!$user) return ['allowed' => false, 'reason' => 'credentials'];
+        $find = $this->pdo->prepare(
+            "SELECT l.*, u.first_Name, u.last_Name FROM Login l JOIN User u ON u.user_ID = l.user_ID
+             WHERE l.user_Email = ? OR (LOCATE('@', ?) = 0 AND SUBSTRING_INDEX(l.user_Email, '@', 1) = ?)
+             LIMIT 2"
+        );
+        $find->execute([$identifier, $identifier, $identifier]);
+        $matches = $find->fetchAll(PDO::FETCH_ASSOC);
+        if (count($matches) !== 1) return ['allowed' => false, 'reason' => 'credentials'];
+        $user = $matches[0];
         if ((int) $user['lock_var'] !== 0) return ['allowed' => false, 'reason' => 'locked'];
 
         if (!password_verify($password, $user['user_Password'])) {

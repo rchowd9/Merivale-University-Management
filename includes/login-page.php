@@ -20,7 +20,7 @@ $query = $selectedRole !== '' ? '?role=' . rawurlencode($selectedRole) : '';
     <?php if ($error !== ''): ?><p class="error-message" role="alert"><?= e($error) ?></p><?php endif; ?>
     <form method="post" action="login.php">
         <input type="hidden" name="role" value="<?= e($selectedRole) ?>">
-        <label>University Email <input type="email" name="email" autocomplete="username" required></label>
+        <label>University Email or Username <input type="text" name="email" autocomplete="username" required></label>
         <label>Password <input type="password" id="password" name="password" autocomplete="current-password" required></label>
         <label><input type="checkbox" data-password-visibility aria-controls="password"> Show password</label>
         <button type="submit">Sign in</button>
