@@ -20,14 +20,14 @@ for failed-login cases so repeated incorrect-password attempts do not lock the
 account used for the successful-login check. The login flow locks an account
 after three unsuccessful password attempts.
 
-| ID | Scenario | Email input | Password input | Expected result |
+| ID | Scenario | Email or username input | Password input | Expected result |
 | --- | --- | --- | --- | --- |
 | LOGIN-01 | Valid credentials | `alex.nguyen@merivale.example` | `SampleStudent!2026A` | Sign-in succeeds and redirects to the student home page. |
 | LOGIN-11 | Valid unique username | `alex.nguyen` | `SampleStudent!2026A` | Sign-in succeeds using the unique email local-part. |
 | LOGIN-02 | Both fields empty | *(empty)* | *(empty)* | The browser prevents submission because both fields are required. |
-| LOGIN-03 | Email empty | *(empty)* | Any test value | The browser prevents submission because the email is required. |
+| LOGIN-03 | Identifier empty | *(empty)* | Any test value | The browser prevents submission because the email or username is required. |
 | LOGIN-04 | Password empty | A test account's university email | *(empty)* | The browser prevents submission because the password is required. |
-| LOGIN-05 | Invalid email format | `not-an-email` | Any test value | The browser rejects the email format and prevents submission. |
+| LOGIN-05 | Unknown username | `nobody` | Any test value | Sign-in fails and displays the generic invalid-credentials message. |
 | LOGIN-06 | Unknown email | `nobody@example.invalid` | Any test value | Sign-in fails and displays the generic invalid-credentials message. |
 | LOGIN-07 | Incorrect password | A test account's university email | An incorrect password | Sign-in fails and displays the same generic invalid-credentials message. |
 | LOGIN-08 | Email with surrounding spaces | A test account's email with spaces before and after it | Its correct password | Sign-in succeeds; surrounding email whitespace is trimmed. |
