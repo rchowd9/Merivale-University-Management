@@ -1,6 +1,6 @@
 <?php
 declare(strict_types=1);
-namespace Northbridge\Academic;
+namespace Merivale\Academic;
 require_once __DIR__.'/program-publications.php';
 require_once __DIR__.'/prospective-program-binding.php';
 require_once __DIR__.'/../graduate/Identity.php';
@@ -78,7 +78,7 @@ final class CourseVersions
  public function approvals():array{return json_decode(file_get_contents(__DIR__.'/../../config/undergraduate-version-approvals.json'),true,512,JSON_THROW_ON_ERROR);}
  public function program(int $sid,string $name,string $kind,int $term,bool $prospective=false):array
  {
-  if(!in_array($kind,['major','minor'],true))throw new \DomainException('Invalid program kind.');if($kind==='major'){$q=$this->pdo->prepare('SELECT major_ID FROM Major WHERE major_Name=?');$q->execute([$name]);foreach($q->fetchAll(\PDO::FETCH_COLUMN)as$id)\Northbridge\Graduate\Identity::exclude($this->pdo,(int)$id);}$q=$this->pdo->prepare('SELECT s.student_Type FROM Student s WHERE student_ID=?');$q->execute([$sid]);if($q->fetchColumn()!=='Undergraduate')throw new \DomainException('Undergraduate package required.');
+  if(!in_array($kind,['major','minor'],true))throw new \DomainException('Invalid program kind.');if($kind==='major'){$q=$this->pdo->prepare('SELECT major_ID FROM Major WHERE major_Name=?');$q->execute([$name]);foreach($q->fetchAll(\PDO::FETCH_COLUMN)as$id)\Merivale\Graduate\Identity::exclude($this->pdo,(int)$id);}$q=$this->pdo->prepare('SELECT s.student_Type FROM Student s WHERE student_ID=?');$q->execute([$sid]);if($q->fetchColumn()!=='Undergraduate')throw new \DomainException('Undergraduate package required.');
   $column=$kind.'_ID';$table=$kind==='major'?'Major':'Minor';
   if($prospective){
    $q=$this->pdo->prepare("SELECT `$column` FROM `$table` WHERE `{$kind}_Name`=?");$q->execute([$name]);$ids=$q->fetchAll(\PDO::FETCH_COLUMN);if(count($ids)!==1)throw new \DomainException('Exact prospective program identity requires review.');
@@ -122,7 +122,7 @@ final class CourseVersions
    $q=$this->pdo->prepare('SELECT student_Type FROM Student WHERE student_ID=?');$q->execute([$sid]);if($q->fetchColumn()!=='Undergraduate')throw new \DomainException('Undergraduate binding required.');
    $q=$this->pdo->prepare('SELECT semester_Name FROM Semester WHERE semester_ID=?');$q->execute([(int)$e['effective_Semester_ID']]);$name=$q->fetchColumn();if(!$name||!preg_match('/^(Spring|Fall) (20[0-9]{2})$/D',$name,$m)||(int)$e['effective_Term']!==(int)($m[2].($m[1]==='Fall'?'09':'02')))throw new \DomainException('Catalog transition term evidence differs.');
    if($e['action']==='Bind'){$link=$kind==='major'?'Student_Major':'Student_Minor';$q=$this->pdo->prepare("SELECT 1 FROM `$link` WHERE student_ID=? AND `$column`=?");$q->execute([$sid,$e[$column]]);if(!$q->fetchColumn())throw new \DomainException('Binding does not match an approved active declaration.');}
-   if($kind==='major')\Northbridge\Graduate\Identity::exclude($this->pdo,(int)$e[$column]);   $p=$this->package($e['package_Key']);$q=$this->pdo->prepare("SELECT {$kind}_Name FROM `$table` WHERE `$column`=?");$q->execute([(int)$e[$column]]);$name=$q->fetchColumn();$matches=array_filter($p['programs'],static fn($v)=>$v['kind']===$kind&&$v['program']===$name);if(count($matches)!==1)throw new \DomainException('Program missing from reviewed package.');
+   if($kind==='major')\Merivale\Graduate\Identity::exclude($this->pdo,(int)$e[$column]);   $p=$this->package($e['package_Key']);$q=$this->pdo->prepare("SELECT {$kind}_Name FROM `$table` WHERE `$column`=?");$q->execute([(int)$e[$column]]);$name=$q->fetchColumn();$matches=array_filter($p['programs'],static fn($v)=>$v['kind']===$kind&&$v['program']===$name);if(count($matches)!==1)throw new \DomainException('Program missing from reviewed package.');
    if($e['predecessor_ID']!==null){$q=$this->pdo->prepare("SELECT * FROM NB_UndergraduateProgramCatalogBinding WHERE binding_ID=? AND student_ID=? AND `$column`=?");$q->execute([$e['predecessor_ID'],$sid,$e[$column]]);$prior=$q->fetch();if(!$prior||(int)$prior['effective_Term']>(int)$e['effective_Term'])throw new \DomainException('Invalid catalog binding lineage.');}
    $e['approved_By']=$admin;$e['evidence_JSON']=json_encode(['approved'=>true,'transitionManifestKey'=>$packet['key']],JSON_THROW_ON_ERROR);$cols=array_keys($e);$this->pdo->prepare('INSERT INTO NB_UndergraduateProgramCatalogBinding(`'.implode('`,`',$cols).'`) VALUES('.implode(',',array_fill(0,count($cols),'?')).')')->execute(array_values($e));unset($needed[$e['action']]);
   }

@@ -1,6 +1,6 @@
 <?php
 declare(strict_types=1);
-namespace Northbridge\Graduate;
+namespace Merivale\Graduate;
 /** Exact immutable-version applicability. NULL is an explicit unscheduled end, never a guessed date. */
 final class CourseVersion
 {

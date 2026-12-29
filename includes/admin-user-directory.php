@@ -129,10 +129,10 @@ final class AdminUserDirectory
                     require_once __DIR__.'/graduate/Repository.php';
                     // Program identity is factual binding evidence, separate from GPA or operational eligibility.
                     $timeline=require __DIR__.'/../config/academic-timeline.php';
-                    $term=Northbridge\Graduate\Repository::term($timeline['current_semester']);
+                    $term=Merivale\Graduate\Repository::term($timeline['current_semester']);
                     try {
                         if($term===null)throw new DomainException('Current academic term requires review.');
-                        $identity=(new Northbridge\Graduate\Identity($pdo))->student((int)$row['user_ID'],$term);
+                        $identity=(new Merivale\Graduate\Identity($pdo))->student((int)$row['user_ID'],$term);
                         if($identity!==null){
                             $row['graduate_Program']=$identity['program']['program_Name'];
                             $row['graduate_Program_Review']=false;
@@ -141,7 +141,7 @@ final class AdminUserDirectory
                             if(!$future['reviewRequired'] && count($future['bindings'])===1){
                                 $binding=$future['bindings'][0];
                                 $row['graduate_Program']=$binding['name'];
-                                $row['graduate_Program_Effective']=Northbridge\Graduate\CourseVersion::termLabel($binding['effectiveTerm']);
+                                $row['graduate_Program_Effective']=Merivale\Graduate\CourseVersion::termLabel($binding['effectiveTerm']);
                                 $row['graduate_Program_Review']=false;
                             } else {
                                 $metadata=student_profile_graduate_metadata($pdo,(int)$row['user_ID']);

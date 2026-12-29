@@ -1,6 +1,6 @@
 <?php
 declare(strict_types=1);
-namespace Northbridge\Graduate;
+namespace Merivale\Graduate;
 require_once __DIR__.'/FixtureScope.php';
 require_once __DIR__.'/Identity.php';
 require_once __DIR__.'/MetadataRevision.php';
@@ -115,7 +115,7 @@ final class GraduateMilestoneReview
             ||($scope['versionHash']??null)!==Identity::hash($program)||($scope['assignmentHash']??null)!==Identity::hash($assignment)||($scope['sourceId']??null)!==$program['source_ID']||($scope['sourceHash']??null)!==Identity::hash($source))throw new \DomainException('The reviewed program, source or assignment changed.');
         $scope['milestoneCode']=$code;
         if($candidate==='147'){require_once __DIR__.'/OfferingAuthorization.php';if(($scope['supervisorFactsHash']??null)!==Identity::hash(OfferingAuthorization::facultyFacts($this->pdo,$scope['supervisorId'])))throw new \DomainException('The synthetic planning-review supervisor changed.');}
-        if(!\Northbridge\Account\Access::permitted($this->pdo,$this->actor,$write))throw new \DomainException('Your account is not authorized for this review.');
+        if(!\Merivale\Account\Access::permitted($this->pdo,$this->actor,$write))throw new \DomainException('Your account is not authorized for this review.');
         $q=$this->pdo->prepare('SELECT u.user_ID,u.user_Type,l.user_Password,l.lock_var FROM User u JOIN Login l ON l.user_ID=u.user_ID AND l.user_Type=u.user_Type WHERE u.user_ID=?'.($write?' FOR SHARE':''));$q->execute([$this->actor]);$account=$q->fetch(\PDO::FETCH_ASSOC);
         if(!$account||!self::authenticatedActor($account,$this->actor,$_SESSION??[]))throw new \DomainException('Your graduate review session is no longer valid. Please sign in again.');
         $role=$account['user_Type'];$actor=['id'=>$this->actor,'role'=>$role,'accountAllowed'=>true];

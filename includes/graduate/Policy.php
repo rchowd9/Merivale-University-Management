@@ -1,6 +1,6 @@
 <?php
 declare(strict_types=1);
-namespace Northbridge\Graduate;
+namespace Merivale\Graduate;
 
 /** Pure calculations; a missing policy is never replaced by undergraduate rules. */
 final class Policy

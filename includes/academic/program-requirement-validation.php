@@ -1,6 +1,6 @@
 <?php
 declare(strict_types=1);
-namespace Northbridge\Academic;
+namespace Merivale\Academic;
 /** Validate only semantics implemented by CurriculumAllocator. Never rewrites/simplifies a node. */
 final class ProgramRequirementValidation
 {

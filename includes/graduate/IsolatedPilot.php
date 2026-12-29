@@ -1,6 +1,6 @@
 <?php
 declare(strict_types=1);
-namespace Northbridge\Graduate;
+namespace Merivale\Graduate;
 /** Explicit117-only engineering gate. Never permits official/provisional source activation. */
 final class IsolatedPilot
 {

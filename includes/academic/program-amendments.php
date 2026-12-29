@@ -1,6 +1,6 @@
 <?php
 declare(strict_types=1);
-namespace Northbridge\Academic;
+namespace Merivale\Academic;
 require_once __DIR__.'/program-requirement-validation.php';
 /** Exact version metadata, never a replacement for the physical Major/Minor identity. */
 function program_amendment_package(array $base,array $p):array

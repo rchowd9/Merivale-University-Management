@@ -1,6 +1,6 @@
 <?php
 declare(strict_types=1);
-namespace Northbridge\Academic;
+namespace Merivale\Academic;
 require_once __DIR__.'/program-amendments.php';
 require_once dirname(__DIR__).'/environment.php';
 

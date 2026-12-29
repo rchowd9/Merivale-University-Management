@@ -5,7 +5,7 @@ require_once __DIR__.'/account/Access.php';
 /** Stored authorization is read afresh; client input and session level claims are ignored. */
 function admin_security_level(PDO $pdo, int $adminID, bool $lock = false): ?string
 {
-    if ($adminID < 1 || !\Northbridge\Account\Access::permitted($pdo,$adminID,$lock)) return null;
+    if ($adminID < 1 || !\Merivale\Account\Access::permitted($pdo,$adminID,$lock)) return null;
     $stmt = $pdo->prepare(
         "SELECT a.security_Level FROM Admin a
          JOIN User u ON u.user_ID=a.admin_ID JOIN Login l ON l.user_ID=a.admin_ID

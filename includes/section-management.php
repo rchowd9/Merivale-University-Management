@@ -44,9 +44,9 @@ final class SectionManagement
         if(section_cancelled($this->pdo,(int)$after['CRN']))throw new DomainException('This section has been cancelled. Its historical identity is preserved.');
         $p=require __DIR__.'/../config/registration-windows.php';$curated=false;
         if($this->pdo->query('SELECT DATABASE()')->fetchColumn()==='northbridge_ow_rebuild_2026_147'){
-            require_once __DIR__.'/graduate/OfferingAuthorization.php';$scope=\Northbridge\Graduate\FixtureScope::integration147($this->pdo);
+            require_once __DIR__.'/graduate/OfferingAuthorization.php';$scope=\Merivale\Graduate\FixtureScope::integration147($this->pdo);
             $curated=is_array($scope)&&in_array((int)$after['CRN'],$scope['sectionCrns']??[],true);
-            if($curated)$p=\Northbridge\Graduate\OfferingAuthorization::calendar($this->pdo);
+            if($curated)$p=\Merivale\Graduate\OfferingAuthorization::calendar($this->pdo);
         }
         $calendar=$p['terms'][$context['term']]['parts']['full']??null;$today=$this->now()->format('Y-m-d');
         if(!$calendar||(!in_array($context['term'],['Fall 2026','Spring 2027'],true)&&!$curated)||$today>$calendar['end'])throw new DomainException('Only reviewed current Fall 2026 and upcoming Spring 2027 sections can be updated.');
@@ -56,7 +56,7 @@ final class SectionManagement
         foreach($context['meetings']as$m)if($m['start_Date']<$calendar['start']||$m['end_Date']>$calendar['end'])throw new DomainException('Meeting dates disagree with the reviewed semester. Schedule review is required.');
         $q=$this->pdo->prepare('SELECT c.dept_ID,c.course_Type,a.definition_JSON FROM Course c LEFT JOIN NB_AcademicCourse a ON a.course_ID=c.course_ID WHERE c.course_ID=?');$q->execute([$after['course_ID']]);$course=$q->fetch();
         if(!$course)throw new DomainException('The course requires catalog review.');
-        if($course['course_Type']==='Graduate'){require_once __DIR__.'/graduate/OfferingAuthorization.php';\Northbridge\Graduate\OfferingAuthorization::resourceQualification($this->pdo,$after,$context);}
+        if($course['course_Type']==='Graduate'){require_once __DIR__.'/graduate/OfferingAuthorization.php';\Merivale\Graduate\OfferingAuthorization::resourceQualification($this->pdo,$after,$context);}
         $effective = max($today, min(array_column($context['meetings'], 'start_Date')));
         $this->validateFacultyEligibility(
             (int)$after['faculty_ID'], (int)$course['dept_ID'], (int)$after['semester_ID'],
@@ -410,7 +410,7 @@ final class SectionManagement
         if(!$entry)throw new DomainException('This course offering or meeting pattern has not been approved for section creation.');
         $config=require __DIR__.'/../config/section-creation.php';
         $context=$this->context($templateCRN);
-        $ruleSql=Northbridge\Academic\CourseVersions::prerequisiteRuleSql('a');
+        $ruleSql=Merivale\Academic\CourseVersions::prerequisiteRuleSql('a');
         $q=$this->pdo->prepare("SELECT c.*,a.definition_JSON,$ruleSql AS rule_JSON FROM Course c LEFT JOIN NB_AcademicCourse a USING(course_ID) WHERE c.course_ID=?");$q->execute([$context['section']['course_ID']]);$course=$q->fetch();
         if(!$course)throw new DomainException('Select an existing approved course.');
         if(isset($config['blockedCourses'][$context['term']][$entry['courseCode']]))throw new DomainException($config['blockedCourses'][$context['term']][$entry['courseCode']]);
@@ -432,7 +432,7 @@ final class SectionManagement
         $policy = require __DIR__.'/../config/registration-windows.php';
         $timeline = require __DIR__.'/../config/academic-timeline.php';
         $config = require __DIR__.'/../config/section-creation.php';
-        $versions = new Northbridge\Academic\CourseVersions($this->pdo);
+        $versions = new Merivale\Academic\CourseVersions($this->pdo);
         $target = $versions->byID($courseID);
         $definition = $target['definition'] ?? [];
         $source = json_decode($template['source']['source_JSON'], true, 512, JSON_THROW_ON_ERROR);
@@ -457,7 +457,7 @@ final class SectionManagement
                 && (int)$rows[0]['actor_ID'] === ($publication['actorId'] ?? null)
                 && ($published['code'] ?? null) === $definition['courseCode'] && ($published['title'] ?? null) === $target['course_Name']
                 && ($published['department'] ?? null) === (int)$target['dept_ID'] && ($published['credits'] ?? null) === (int)$target['course_Credits']
-                && Northbridge\Academic\CourseVersions::hash($published) === ($publication['definitionSHA256'] ?? null)) {
+                && Merivale\Academic\CourseVersions::hash($published) === ($publication['definitionSHA256'] ?? null)) {
                 $evidence = ['projectPublication'=>$publication];
             }
         } else {
@@ -473,7 +473,7 @@ final class SectionManagement
                 break;
             }
         }
-        if ($evidence === null) throw new DomainException('A reviewed course offering or published Northbridge project course is required.');
+        if ($evidence === null) throw new DomainException('A reviewed course offering or published Merivale project course is required.');
         $result['template']['section']['course_ID'] = $courseID;
         $result['course'] = $target;
         $result['meetingPatternReuse'] = $evidence;
@@ -528,7 +528,7 @@ final class SectionManagement
                 $input['section_No'] = $generated['section_No'];
                 $input['room_ID'] = $generated['room_ID'];
             }
-            $q=$this->pdo->prepare('SELECT CRN FROM Course_Section WHERE CRN=?');$q->execute([$input['CRN']]);if($q->fetchColumn())throw new DomainException('That Northbridge CRN already exists.');
+            $q=$this->pdo->prepare('SELECT CRN FROM Course_Section WHERE CRN=?');$q->execute([$input['CRN']]);if($q->fetchColumn())throw new DomainException('That Merivale CRN already exists.');
             $q=$this->pdo->prepare('SELECT CRN FROM Course_Section WHERE semester_ID=? AND course_ID=? AND section_No=?');$q->execute([$input['semester_ID'],$input['course_ID'],$input['section_No']]);if($q->fetchColumn())throw new DomainException('That course section number already exists in the selected semester.');
             if($context['savedSchedule']&&!$refreshSaved)throw new DomainException('This semester has a saved Master Schedule. Explicitly approve refreshing that snapshot or cancel creation.');
             $new=['CRN'=>$input['CRN'],'course_ID'=>$input['course_ID'],'section_No'=>$input['section_No'],'faculty_ID'=>$input['faculty_ID'],'time_Slot_ID'=>$template['section']['time_Slot_ID'],'room_ID'=>$input['room_ID'],'semester_ID'=>$input['semester_ID'],'available_Seats'=>$input['capacity']];
@@ -584,7 +584,7 @@ final class SectionManagement
     public function graduateCreationContext(string $packet):array
     {
         if(!admin_can_write($this->pdo,$this->adminID))throw new DomainException('A Write Admin is required to review executable graduate offering authority.');
-        require_once __DIR__.'/graduate/OfferingAuthorization.php';return \Northbridge\Graduate\OfferingAuthorization::review($this->pdo,$packet,$this->adminID,true);
+        require_once __DIR__.'/graduate/OfferingAuthorization.php';return \Merivale\Graduate\OfferingAuthorization::review($this->pdo,$packet,$this->adminID,true);
     }
     public function createGraduate(string $packet,string $version,?Closure $fault=null):int
     {
@@ -603,7 +603,7 @@ final class SectionManagement
             $receipt=bin2hex(random_bytes(16));$meta=['sourceRelationship'=>'northbridge-only-in-person-pattern','courseKey'=>$p['courseId'],'graduateCourseVersion'=>$p['courseKey'],'term'=>(string)intdiv($p['graduateTerm'],2).($p['graduateTerm']%2?'09':'02'),'termId'=>$p['semesterId'],'patternTemplateSourceTerm'=>$r['pattern']['source']['source_Term'],'graduateOfferingReceipt'=>$receipt,'graduateOfferingPacket'=>$packet,'qualifiedTeachingOnly'=>true,'officialCRN'=>null,'capacity'=>$p['capacity'],'northbridgeCreation'=>['adminId'=>$this->adminID,'approvedPatternCRN'=>$p['patternCRN'],'createdAt'=>$this->now()->format(DATE_ATOM)]];
             $meta['meetings']=[];foreach($p['meetings']as$m){$entry=['startDate'=>$m['start_Date'],'endDate'=>$m['end_Date'],'beginTime'=>str_replace(':','',substr($m['start_Time'],0,5)),'endTime'=>str_replace(':','',substr($m['end_Time'],0,5))];foreach(['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday']as$day)$entry[strtolower($day)]=$m['day_Of_Week']===$day;$meta['meetings'][]=$entry;}
             $this->persistCreated($new,$meta,$meta['term'],$p['meetings'],null,$fault);
-            $e=['packet'=>$p,'approvalHash'=>\Northbridge\Graduate\Identity::hash($r['approval']),'approval'=>$r['approval'],'qualificationHash'=>$p['qualificationHash'],'qualification'=>$r['qualification'],'version'=>$r['version'],'permissions'=>\Northbridge\Graduate\OfferingAuthorization::PERMISSIONS];
+            $e=['packet'=>$p,'approvalHash'=>\Merivale\Graduate\Identity::hash($r['approval']),'approval'=>$r['approval'],'qualificationHash'=>$p['qualificationHash'],'qualification'=>$r['qualification'],'version'=>$r['version'],'permissions'=>\Merivale\Graduate\OfferingAuthorization::PERMISSIONS];
             $this->pdo->prepare('INSERT INTO NB_GraduateOfferingReceipt(receipt_ID,CRN,program_Key,course_Key,faculty_ID,actor_ID,request_Hash,qualification_Hash,evidence_JSON) VALUES(?,?,?,?,?,?,?,?,?)')->execute([$receipt,$p['CRN'],$p['programKey'],$p['courseKey'],$p['facultyId'],$this->adminID,$packet,$p['qualificationHash'],json_encode($e,JSON_THROW_ON_ERROR)]);if($fault)$fault('receipt');
             $this->graduateCreationContext($packet);if(!admin_can_write($this->pdo,$this->adminID,true))throw new DomainException('Admin write authority changed.');$this->pdo->commit();return$p['CRN'];
         }catch(Throwable$e){if($this->pdo->inTransaction())$this->pdo->rollBack();if($e instanceof PDOException&&in_array((int)($e->errorInfo[1]??0),[1062,1205,1213],true))throw new DomainException('A competing section request changed this offering; reload before retrying.');throw$e;}

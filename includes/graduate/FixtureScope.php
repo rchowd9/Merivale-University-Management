@@ -1,6 +1,6 @@
 <?php
 declare(strict_types=1);
-namespace Northbridge\Graduate;
+namespace Merivale\Graduate;
 require_once __DIR__.'/../environment.php';
 \runtime_assert_safe_environment();
 /** Pinned disposable acceptance scopes, never academic/admission authority. */

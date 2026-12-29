@@ -1,6 +1,6 @@
 <?php
 declare(strict_types=1);
-namespace Northbridge\Account;
+namespace Merivale\Account;
 require_once __DIR__.'/../academic-timeline.php';
 
 /** Shared Admin identity rules. Entry-point authorization is never supplied by request fields. */
@@ -24,7 +24,7 @@ final class AdminIdentity
         $pdo->query('SELECT user_ID FROM User ORDER BY user_ID DESC LIMIT 1 FOR UPDATE')->fetchColumn();
         $q=$pdo->prepare("SELECT user_ID FROM User WHERE first_Name=? AND COALESCE(middle_Name,'')=? AND last_Name=? AND DOB=? FOR SHARE");$q->execute([$p['first_name'],$p['middle_name'],$p['last_name'],$p['dob']]);if($q->fetchColumn())throw new \DomainException('A matching name and date of birth already exists. Review the existing identity instead of creating a duplicate.');
         $id=(int)$pdo->query('SELECT COALESCE(MAX(user_ID),0)+1 FROM User')->fetchColumn();if($id>2147483647)throw new \DomainException('No user IDs are available.');
-        $base=strtolower(preg_replace('/[^a-zA-Z0-9]/','',iconv('UTF-8','ASCII//TRANSLIT//IGNORE',$p['first_name'].$p['last_name'])?:''));$base=substr($base?:'user',0,52);$email=$base.'@northbridge.edu';$suffix=$id;$q=$pdo->prepare('SELECT 1 FROM Login WHERE user_Email=?');while(true){$q->execute([$email]);if(!$q->fetchColumn())break;$email=$base.$suffix++.'@northbridge.edu';}
+        $base=strtolower(preg_replace('/[^a-zA-Z0-9]/','',iconv('UTF-8','ASCII//TRANSLIT//IGNORE',$p['first_name'].$p['last_name'])?:''));$base=substr($base?:'user',0,52);$email=$base.'@merivale.edu';$suffix=$id;$q=$pdo->prepare('SELECT 1 FROM Login WHERE user_Email=?');while(true){$q->execute([$email]);if(!$q->fetchColumn())break;$email=$base.$suffix++.'@merivale.edu';}
         if($expectedEmail!==null&&!hash_equals($expectedEmail,$email))throw new \DomainException('The approved new account email changed.');
         $pdo->prepare('INSERT INTO User(user_ID,first_Name,middle_Name,last_Name,gender,DOB,street,city,state,zip_Code,user_Type) VALUES(?,?,?,?,?,?,?,?,?,?,?)')->execute([$id,$p['first_name'],$p['middle_name']?:null,$p['last_name'],$p['gender'],$p['dob'],$p['street'],$p['city'],$p['state'],$p['zip_code'],'Admin']);if($fault)$fault('user');
         $pdo->prepare("INSERT INTO Login(user_ID,user_Email,user_Password,no_Of_Tries,lock_var,user_Type) VALUES(?,?,?,0,0,'Admin')")->execute([$id,$email,$passwordHash]);if($fault)$fault('login');
