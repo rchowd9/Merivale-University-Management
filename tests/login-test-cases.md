@@ -11,7 +11,7 @@ reserved for examples and is not a real mail domain. Never use these accounts
 in production.
 
 | Role | Username | Email | Password |
-| --- | --- | --- |
+| --- | --- | --- | --- |
 | Student | `alex.nguyen` | `alex.nguyen@merivale.example` | `SampleStudent!2026A` |
 | Student | `jordan.patel` | `jordan.patel@merivale.example` | `SampleStudent!2026B` |
 | Student | `taylor.rivera` | `taylor.rivera@merivale.example` | `SampleStudent!2026C` |
