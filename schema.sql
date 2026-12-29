@@ -77,6 +77,17 @@ CREATE TABLE Faculty (
   FOREIGN KEY (department_ID) REFERENCES Department (department_ID)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
+CREATE TABLE Admin (
+  admin_ID      INT UNSIGNED PRIMARY KEY,
+  security_Level ENUM('Write','Read-Only') NOT NULL,
+  FOREIGN KEY (admin_ID) REFERENCES User (user_ID)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+CREATE TABLE Stat_Dept_Member (
+  stat_Member_ID INT UNSIGNED PRIMARY KEY,
+  FOREIGN KEY (stat_Member_ID) REFERENCES User (user_ID)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
 CREATE TABLE Term (
   term_ID             INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
   name                VARCHAR(40) NOT NULL UNIQUE,   -- e.g. Spring 2027
