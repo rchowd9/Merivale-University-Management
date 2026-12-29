@@ -23,7 +23,7 @@ function require_login(): void
     $current = $account['user_Password'] ?? null;
     require_once __DIR__.'/account/Access.php';
     try {$accessAllowed=$account && \Merivale\Account\Access::decision($account,\Merivale\Account\Access::state($pdo,(int)$_SESSION['user_id']))['allowed'];}
-    catch (Throwable) {$accessAllowed=false;}
+    catch (Throwable $error) {error_log('Account access validation failed (' . get_class($error) . ').');$accessAllowed=false;}
 
     if (!$current || !$accessAllowed || (int)($account['lock_var'] ?? 1) !== 0
         || ($account['user_Type'] ?? null) !== ($_SESSION['user_type'] ?? null)
