@@ -7,16 +7,18 @@ $error = '';
 $data = null;
 $terms = [];
 $selectedTerm = null;
+$minimumGroupSize = null;
 
 try {
     $filters = statistics_get(['semester_id']);
     $service = new StatisticsReports($pdo);
+    $minimumGroupSize = $service->minimumGroupSize();
     if ($reportMode === 'users') {
         $data = $service->userCounts();
         $title = 'User Statistics';
     } elseif ($reportMode === 'summary') {
         $terms = $service->terms();
-        $selectedTerm = isset($filters['semester_id'])
+        $selectedTerm = isset($filters['semester_id']) && $filters['semester_id'] !== ''
             ? StatisticsReports::id($filters['semester_id'])
             : null;
         $data = $service->summaries($selectedTerm);
@@ -33,7 +35,7 @@ statistics_page_start($title, 'statistics/' . ($reportMode === 'users' ? 'users.
 ?>
 <?php if ($error !== ''): ?><p role="alert"><?=e($error)?></p><?php endif; ?>
 <?php if ($reportMode === 'users' && is_array($data)): ?>
-    <p>Counts below <?=e((new StatisticsReports($pdo))->minimumGroupSize())?> are withheld to protect privacy.</p>
+    <p>Counts below <?=e($minimumGroupSize)?> are withheld to protect privacy.</p>
     <table>
         <caption>Users by account role</caption>
         <thead><tr><th scope="col">Role</th><th scope="col">Users</th></tr></thead>
