@@ -13,6 +13,11 @@ final class StatisticsReports
         $this->minimumGroupSize = $minimum;
     }
 
+    public function minimumGroupSize(): int
+    {
+        return $this->minimumGroupSize;
+    }
+
     public static function id(mixed $value): int
     {
         $id = filter_var($value, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]);
@@ -37,6 +42,8 @@ final class StatisticsReports
         $count->execute([$termId]);
         $total = (int) $count->fetchColumn();
 
+        $maxPage = max(1, (int) ceil($total / $perPage));
+        if ($page > $maxPage) throw new InvalidArgumentException('Choose a valid page.');
         $query = $this->pdo->prepare(
             "SELECT s.section_ID AS CRN, c.title AS course_Name,
                     COUNT(e.enrollment_ID) AS registered
