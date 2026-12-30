@@ -131,7 +131,7 @@ $titles = ['email' => $haveCode?'Verify Your Code':'Reset Password', 'code' => '
     <nav class="welcome-nav" aria-label="Main navigation"><a class="welcome-home" href="index.php">Home</a></nav>
 </header>
 <main class="login-stage">
-    <img class="campus-photo" src="assets/images/Merivale-campus.png" alt="" width="1942" height="809">
+    <img class="campus-photo" src="assets/images/merivale-campus.svg" alt="" width="1942" height="809">
     <section class="login-container login-panel" aria-labelledby="reset-title">
         <h2 id="reset-title"><?= e($titles[$step]) ?></h2>
         <?php if ($notice !== ''): ?><div class="success-message" role="status"><?= e($notice) ?></div><?php endif; ?>
