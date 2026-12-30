@@ -79,7 +79,7 @@ final class AdminUsers
         $values=[];foreach(self::EDIT as$k=>$max)$values[$k]=self::text($input[$k]??null,$k,$max,$k==='middle_Name');$values['middle_Name']=$values['middle_Name']===''?null:$values['middle_Name'];self::date($values['DOB'],'date of birth',true);if(!in_array($values['gender'],['Male','Female','Other'],true))throw new AdminUsersDenied('Choose a valid gender.');
         if($this->pdo->inTransaction())throw new LogicException('Independent account transaction required.');
         try{$this->pdo->exec('SET TRANSACTION ISOLATION LEVEL READ COMMITTED');$this->pdo->beginTransaction();$this->authorize(true);$snapshot=$this->editable($id,true);if(!hash_equals($snapshot['version'],$version))throw new AdminUsersDenied('This user record changed. Reload before saving.');$before=$snapshot['record'];$after=array_replace($before,$values);
-            if($after['user_Email']!==$before['user_Email']&&(!filter_var($after['user_Email'],FILTER_VALIDATE_EMAIL)||!preg_match('/^[^@]+@northbridge\.edu$/iD',$after['user_Email'])))throw new AdminUsersDenied('A requested university email correction must use merivale.edu.');
+            if($after['user_Email']!==$before['user_Email']&&(!filter_var($after['user_Email'],FILTER_VALIDATE_EMAIL)||!preg_match('/^[^@]+@merivale\.edu$/iD',$after['user_Email'])))throw new AdminUsersDenied('A requested university email correction must use merivale.edu.');
             if($after===$before)throw new AdminUsersDenied('No information changed.');
             $lockedCredential=null;
             if($after['user_Email']!==$before['user_Email']){
