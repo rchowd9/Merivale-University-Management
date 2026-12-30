@@ -1,6 +1,6 @@
 <?php
 declare(strict_types=1);
-namespace Northbridge\Graduate;
+namespace Merivale\Graduate;
 require_once __DIR__.'/CurriculumPlan.php';
 require_once __DIR__.'/CoursePublication.php';
 
@@ -19,7 +19,7 @@ final class PublicationDraft
                 'course_DSC'=>'PROPOSED supervised Computer Science project; scope, assessment and authority require owner approval.','course_Type'=>'Graduate'];
             $c=['physicalAction'=>$row['existingPhysicalIdentity']?'reference-existing':'create-new','physical'=>$p,
                 'version'=>['course_Key'=>$key,'relational_Course_ID'=>$p['course_ID'],'course_Code'=>$p['course_ID'],'title'=>$p['course_Name'],
-                    'credits'=>4,'degree_Level'=>'Masters','catalog_Version'=>'2026-2027:Northbridge-project-r1','first_Term'=>4054,'last_Term'=>null,
+                    'credits'=>4,'degree_Level'=>'Masters','catalog_Version'=>'2026-2027:Merivale-project-r1','first_Term'=>4054,'last_Term'=>null,
                     'review_Status'=>null,'source_ID'=>$source,'prerequisites_JSON'=>null,'corequisites_JSON'=>null],
                 'category'=>$row['category']];
             if ($row['existingPhysicalIdentity']) {$c['approvedPhysicalHash']=$row['physicalDefinitionHash'];$c['approvedPhysicalDepartment']=$row['department'];}
@@ -36,11 +36,11 @@ final class PublicationDraft
             'departmentId'=>1,'departmentRecordHash'=>Identity::hash($department),
             'parentIdentity'=>['code'=>'NB-MS-CS','degree'=>'Masters','track'=>'general','department'=>1,'name'=>'Computer Science, M.S.','sourceId'=>null],
             'source'=>['source_ID'=>$source,'authority'=>'northbridge','source_URL'=>'owner-project-approval-pending',
-                'edition'=>'Northbridge project; not Old Westbury edition certification','review_Status'=>null,
+                'edition'=>'Merivale project; not Old Westbury edition certification','review_Status'=>null,
                 'evidence_JSON'=>['academicActivationAllowed'=>false,'sourceSnapshots'=>[],'ownerPublicationApproval'=>null]],
             'policy'=>['policy_Key'=>$compiled['policyKeyProposal'],'degree_Level'=>'Masters','review_Status'=>null,'source_ID'=>$source,'policy_JSON'=>ProjectPolicy::calculation('Masters')],
             'program'=>['program_Key'=>$compiled['programKeyProposal'],'program_Code'=>'NB-MS-CS','program_Name'=>'Computer Science, M.S.','award'=>'MS',
-                'degree_Level'=>'Masters','catalog_Version'=>'2026-2027:Northbridge-project-r1','track'=>'general','review_Status'=>null,'source_ID'=>$source,
+                'degree_Level'=>'Masters','catalog_Version'=>'2026-2027:Merivale-project-r1','track'=>'general','review_Status'=>null,'source_ID'=>$source,
                 'policy_Key'=>$compiled['policyKeyProposal'],'requirements_JSON'=>$requirements],'courses'=>$courses];
         return ['version'=>1,'kind'=>'graduate-publication-preparation-only','executable'=>false,'publicationAuthorized'=>false,
             'planHash'=>$compiled['planHash'],'payloadHash'=>Identity::hash($payload),'draftPayload'=>$payload,

@@ -1,6 +1,6 @@
 <?php
 declare(strict_types=1);
-namespace Northbridge\Graduate;
+namespace Merivale\Graduate;
 require_once __DIR__.'/CourseVersion.php';
 require_once __DIR__.'/Policy.php';
 require_once __DIR__.'/CreditRecording.php';

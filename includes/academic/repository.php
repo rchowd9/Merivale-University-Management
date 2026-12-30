@@ -1,6 +1,6 @@
 <?php
 declare(strict_types=1);
-namespace Northbridge\Academic;
+namespace Merivale\Academic;
 /** Read-only repository requiring an explicit immutable catalog ID. No latest-version guessing. */
 final class Repository
 {

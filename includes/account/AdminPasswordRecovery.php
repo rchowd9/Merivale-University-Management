@@ -28,7 +28,7 @@ final class AdminPasswordRecovery
         AccountNotifications::validateConfiguration();
         $result=PasswordResetService::withDurableMail($this->pdo)->issue($email,$ip,'Student',function()use($id,$version):void{
             $account=(new AdminAccountUnlock($this->pdo,$this->actor))->authorizeStudentRecovery($id,$version);
-            Northbridge\Account\Access::event($this->pdo,'password-reset',$account,$account,
+            Merivale\Account\Access::event($this->pdo,'password-reset',$account,$account,
                 ['phase'=>'code-requested','requestedByAdmin'=>$this->actor,'passwordChanged'=>false,'lockChanged'=>false]);
         });
         return !$result['limited'];

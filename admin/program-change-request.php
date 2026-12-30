@@ -59,7 +59,7 @@ page_start('Program Change Requests','Admin','admin/program-change-requests.php'
 <div><button type="submit" name="decision" value="Approved" <?=$selection?'':'disabled'?>><?=($r['request_Action']??'replace')==='remove'?'Approve Removal':'Approve Request'?></button> <button type="submit" name="decision" value="Rejected">Reject Request</button></div>
 </fieldset>
 </form><?php endif;?></section>
-<?php if($preview)program_change_audit($preview,new Northbridge\Academic\DegreeAuditService($pdo));?>
+<?php if($preview)program_change_audit($preview,new Merivale\Academic\DegreeAuditService($pdo));?>
 <?php elseif($queue):?>
 <form method="get" class="program-picker"><label>Status<select name="status"><?php foreach(['Pending','Approved','Rejected','Applied'] as$option):?><option <?=$status===$option?'selected':''?>><?=e($option)?></option><?php endforeach;?></select></label><button type="submit">Show Requests</button></form>
 <p><?=e($queue['total'])?> request(s)</p><div class="program-table-scroll"><table class="program-table"><thead><tr><th scope="col">Student</th><th scope="col">Change</th><th scope="col">Submitted (UTC)</th><th scope="col">Status</th><th scope="col">Action</th></tr></thead><tbody><?php foreach($queue['rows'] as$row):?><tr data-program-request="<?=e($row['request_ID'])?>"><td><?=e($row['student_Name'])?><br><?=e($row['student_ID'])?></td><td><?=e(program_change_label($row,true))?></td><td><?=e($row['submitted_At'])?></td><td><?=e($row['status'])?></td><td><a href="<?=e(app_url('admin/program-change-requests.php').'?id='.$row['request_ID'])?>"><?=e($row['status']==='Applied'?'View Record':'Review')?></a></td></tr><?php endforeach;?></tbody></table></div>

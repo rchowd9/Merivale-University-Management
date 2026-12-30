@@ -1,6 +1,6 @@
 <?php
 declare(strict_types=1);
-namespace Northbridge\Graduate;
+namespace Merivale\Graduate;
 require_once __DIR__.'/CurriculumDesign.php';
 
 /** Read-only preparation, never a publisher, assignment or academic authority. */

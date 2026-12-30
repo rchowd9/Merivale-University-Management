@@ -1,6 +1,6 @@
 <?php
 declare(strict_types=1);
-namespace Northbridge\Academic;
+namespace Merivale\Academic;
 const OFFICIAL_SECTION_FIELDS=['courseReferenceNumber','subject','courseNumber','courseDisplay','subjectCourse','courseTitle','sequenceNumber','term','termDesc','scheduleTypeDescription','instructionalMethod','instructionalMethodDescription','partOfTerm','creditHours','creditHourLow','creditHourHigh','creditHourIndicator','openSection','maximumEnrollment','meetings'];
 const OFFICIAL_MEETING_FIELDS=['beginTime','endTime','startDate','endDate','monday','tuesday','wednesday','thursday','friday','saturday','sunday','meetingScheduleType','meetingType','meetingTypeDescription'];
 function validate_official_sections(array $source): void

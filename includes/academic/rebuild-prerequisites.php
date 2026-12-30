@@ -1,6 +1,6 @@
 <?php
 declare(strict_types=1);
-namespace Northbridge\Academic;
+namespace Merivale\Academic;
 require_once __DIR__.'/evaluator.php';
 
 /** Registration checks from server-owned, versioned rebuild records only. */

@@ -2,7 +2,7 @@
 // Rendered by the authenticated graduate audit view.
 $requirements=$catalogPreview['requirements'];
 $courses=$catalogPreview['courses'];
-$assignmentTerm=\Northbridge\Graduate\CourseVersion::termLabel((int)$recordedProgram['effective_Term']);
+$assignmentTerm=\Merivale\Graduate\CourseVersion::termLabel((int)$recordedProgram['effective_Term']);
 ?>
 <p>Catalog <?= e($catalogPreview['edition']) ?> · Effective <?= e($assignmentTerm) ?> · <?= e($requirements['credits']) ?> credits required</p>
 <p role="status">Degree progress and graduation clearance are pending academic review.</p>
@@ -27,7 +27,7 @@ $assignmentTerm=\Northbridge\Graduate\CourseVersion::termLabel((int)$recordedPro
 <p>Choose <?= e($pool['count']) ?> from the following courses.</p>
 <ul>
 <?php foreach ($pool['courses'] as $key): ?>
-<li><?= e(\Northbridge\Graduate\Catalog::label($key,$courses)) ?></li>
+<li><?= e(\Merivale\Graduate\Catalog::label($key,$courses)) ?></li>
 <?php endforeach; ?>
 </ul>
 <?php endforeach; ?>
@@ -36,13 +36,13 @@ $assignmentTerm=\Northbridge\Graduate\CourseVersion::termLabel((int)$recordedPro
 <p>Minimum resident credits: <?= e($requirements['residentCredits']) ?>.</p>
 <?php endif; ?>
 <?php if (isset($requirements['capstone']['courseKey'])): ?>
-<p>Capstone: <?= e(\Northbridge\Graduate\Catalog::label($requirements['capstone']['courseKey'],$courses)) ?>.</p>
+<p>Capstone: <?= e(\Merivale\Graduate\Catalog::label($requirements['capstone']['courseKey'],$courses)) ?>.</p>
 <?php endif; ?>
 <?php if (!empty($requirements['researchRequirements'])): ?>
 <h4>Research requirements</h4>
 <ul>
 <?php foreach ($requirements['researchRequirements'] as $group): ?>
-<li><?= e(implode(', ',array_map(static fn($key)=>\Northbridge\Graduate\Catalog::label($key,$courses),$group['courses']))) ?>
+<li><?= e(implode(', ',array_map(static fn($key)=>\Merivale\Graduate\Catalog::label($key,$courses),$group['courses']))) ?>
 (<?= e($group['minimumCredits']) ?>–<?= e($group['maximumCredits']) ?> credits, minimum <?= e($group['minimumOccurrences']) ?> course registrations)</li>
 <?php endforeach; ?>
 </ul>

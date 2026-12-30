@@ -59,17 +59,17 @@ function student_records_totals(array $attempts): array
 {
     $metadataReview=(bool)array_filter($attempts,static fn($a)=>$a['metadataReview']??false);
     $versions=[];foreach($attempts as$a)$versions[$a['courseCode']][$a['catalogVersion']??'baseline']=true;$ambiguous=(bool)array_filter($versions,static fn($v)=>count($v)>1);
-    $transcript=new \Northbridge\Academic\Transcript($attempts);$earned=0.0;$points=0.0;$gpaCredits=0.0;$creditReview=false;$gradeReview=false;
+    $transcript=new \Merivale\Academic\Transcript($attempts);$earned=0.0;$points=0.0;$gpaCredits=0.0;$creditReview=false;$gradeReview=false;
     foreach($transcript->latest() as $code=>$a){
-        $passed=\Northbridge\Academic\Transcript::meets($a,null);
+        $passed=\Merivale\Academic\Transcript::meets($a,null);
         if($passed===null){$creditReview=true;continue;}
         if($passed){$earned+=(float)$a['credits'];continue;}
-        foreach($transcript->attempts as $old)if($old['courseCode']===$code&&$old['status']==='completed'&&\Northbridge\Academic\Transcript::meets($old,null)===true)$creditReview=true;
+        foreach($transcript->attempts as $old)if($old['courseCode']===$code&&$old['status']==='completed'&&\Merivale\Academic\Transcript::meets($old,null)===true)$creditReview=true;
     }
-    $local=new \Northbridge\Academic\Transcript(array_values(array_filter($attempts,static fn($a)=>$a['origin']==='local')));
+    $local=new \Merivale\Academic\Transcript(array_values(array_filter($attempts,static fn($a)=>$a['origin']==='local')));
     foreach($local->latest() as $a){
-        $grade=\Northbridge\Academic\Transcript::grade($a);
-        if(isset(\Northbridge\Academic\Transcript::POINTS[$grade??''])){$points+=\Northbridge\Academic\Transcript::POINTS[$grade]*$a['credits'];$gpaCredits+=$a['credits'];}
+        $grade=\Merivale\Academic\Transcript::grade($a);
+        if(isset(\Merivale\Academic\Transcript::POINTS[$grade??''])){$points+=\Merivale\Academic\Transcript::POINTS[$grade]*$a['credits'];$gpaCredits+=$a['credits'];}
         elseif(!in_array($grade,['CR','NC','I','W','NR'],true))$gradeReview=true;
     }
     return ['earnedCredits'=>$earned,'gpa'=>$gpaCredits?$points/$gpaCredits:null,'gpaCredits'=>$gpaCredits,'creditReview'=>$creditReview||$ambiguous||$metadataReview,'gradeReview'=>$gradeReview||$ambiguous||$metadataReview];
@@ -90,8 +90,8 @@ function student_records_transcript(PDO $pdo,int $studentID): array
     // Historical snapshots and live registrations retain their separately recorded credits.
     $history=[];$enrolled=[];
     foreach($rows as $index=>$row){if($row['record_Source']==='history')$history[$index]=$row;else $enrolled[$index]=$row;}
-    $history=\Northbridge\Graduate\CreditRecording::attempts($pdo,$history,$studentID);
-    $enrolled=\Northbridge\Graduate\CreditRecording::enrollments($pdo,$enrolled,$studentID);
+    $history=\Merivale\Graduate\CreditRecording::attempts($pdo,$history,$studentID);
+    $enrolled=\Merivale\Graduate\CreditRecording::enrollments($pdo,$enrolled,$studentID);
     foreach($history+$enrolled as $index=>$row)$rows[$index]=$row;
     // Optional catalog enrichment must never erase the separately retrieved facts.
     $metadata=[];$rebuilt=null;

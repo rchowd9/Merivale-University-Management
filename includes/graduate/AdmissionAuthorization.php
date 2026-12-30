@@ -1,6 +1,6 @@
 <?php
 declare(strict_types=1);
-namespace Northbridge\Graduate;
+namespace Merivale\Graduate;
 require_once __DIR__.'/Identity.php';
 /** First-year identity/admission authority only. No academic-operation permission. */
 final class AdmissionAuthorization

@@ -1,6 +1,6 @@
 <?php
 declare(strict_types=1);
-namespace Northbridge\Academic;
+namespace Merivale\Academic;
 require_once __DIR__.'/evaluator.php';
 
 /** Bounded, distinct-course allocation. An exhausted search is review-required, never completion. */

@@ -1,6 +1,6 @@
 <?php
 declare(strict_types=1);
-namespace Northbridge\Account;
+namespace Merivale\Account;
 require_once __DIR__.'/Access.php';
 /** Explicit operator-run converter. No automatic login hook and no public endpoint. */
 final class LegacyMigration

@@ -1,8 +1,8 @@
 <?php
 declare(strict_types=1);
-namespace Northbridge\Graduate;
+namespace Merivale\Graduate;
 require_once __DIR__.'/Policy.php';
-/** Owner-approved Northbridge project rules, never a programme/source approval. */
+/** Owner-approved Merivale project rules, never a programme/source approval. */
 final class ProjectPolicy  {
     public const VERSION='nb-graduate-owner-20261120-r1';
     public static function definition():array {

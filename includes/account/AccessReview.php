@@ -1,6 +1,6 @@
 <?php
 declare(strict_types=1);
-namespace Northbridge\Account;
+namespace Merivale\Account;
 /** Review-only advice; no account writer, password value or operational authority. */
 final class AccessReview
 {

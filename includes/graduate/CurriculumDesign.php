@@ -1,6 +1,6 @@
 <?php
 declare(strict_types=1);
-namespace Northbridge\Graduate;
+namespace Merivale\Graduate;
 require_once __DIR__.'/ProjectPolicy.php';
 require_once __DIR__.'/Identity.php';
 require_once __DIR__.'/Audit.php';
@@ -116,7 +116,7 @@ final class CurriculumDesign
             if(isset($c['dependsOn'])&&(!is_array($c['dependsOn'])||!array_is_list($c['dependsOn'])||count(array_filter($c['dependsOn'],static fn($v)=>is_string($v)&&trim($v)!==''))!==count($c['dependsOn'])))throw new \DomainException('Exact milestone dependencies required.');
         }
         $first=$plan['firstTerm']??null;$last=$plan['lastTerm']??null;if($first===null)$blockers[]='First effective term requires explicit approval.';elseif(!is_int($first)||$first<1)throw new \DomainException('Exact effective term required.');if($last!==null&&(!is_int($last)||$first===null||$last<$first))throw new \DomainException('Invalid explicit end term; no placeholder expiration is permitted.');
-        $dept=$plan['departmentId']??null;if($dept===null)$blockers[]='Northbridge department mapping requires approval.';elseif(!is_int($dept)||$dept<1)throw new \DomainException('Exact Northbridge department required.');
+        $dept=$plan['departmentId']??null;if($dept===null)$blockers[]='Merivale department mapping requires approval.';elseif(!is_int($dept)||$dept<1)throw new \DomainException('Exact Merivale department required.');
         $approvals=$plan['approvals']??[];foreach(['department','effectiveTerm']as$f)if(!is_array($approvals[$f]??null)||($approvals[$f]['status']??null)!=='approved')$blockers[]='Operator-reviewed '.$f.' approval packet required.';
         $metadata=$approvals['metadata']??null;if(!is_array($metadata)||($metadata['status']??null)!=='approved'||($metadata['scope']??null)!=='metadata-only'||!is_string($metadata['targetDatabase']??null)||!preg_match('/^northbridge_ow_rebuild_2026_[0-9]+$/D',$metadata['targetDatabase'])||!is_string($metadata['packetHash']??null)||!preg_match('/^[a-f0-9]{64}$/D',$metadata['packetHash']))$blockers[]='Exact target-bound metadata-only operator approval packet required.';
         if(isset($plan['unresolvedRules'])){if(!is_array($plan['unresolvedRules'])||!array_is_list($plan['unresolvedRules'])||count(array_filter($plan['unresolvedRules'],static fn($x)=>is_string($x)&&trim($x)!==''))!==count($plan['unresolvedRules']))throw new \DomainException('Explicit unresolved source-rule list required.');$plan['unresolved']=array_merge($plan['unresolved']??[],$plan['unresolvedRules']);}
@@ -159,17 +159,17 @@ final class CurriculumDesign
         return ['status'=>'review-required','mechanicsStatus'=>$mechanics,'checks'=>$checks,'academicResults'=>$audit===null?null:['mappedAttemptGpa'=>$totals['gpa'],'degreeApplicableCredits'=>$audit['degreeApplicableCredits'],'residentCredits'=>$audit['degreeResidentCredits'],'allocatedCourses'=>$allocated],'sourceAndAuthorityBlockers'=>$compiled['blockers'],'academicRequirementsCertified'=>false,'formalClearance'=>'review-required','graduationReady'=>false,'metadataPublicationAllowed'=>false,'academicActivationAllowed'=>false,'recordsChanged'=>0];
     }
 
-    /** Owner135's complete Northbridge designs, not a publication or admission registry. */
+    /** Owner135's complete Merivale designs, not a publication or admission registry. */
     public static function northbridgeBook(string $edition='135'):array
     {
-        if(!in_array($edition,['135','136'],true))throw new \DomainException('Select an exact accepted Northbridge design inventory.');
+        if(!in_array($edition,['135','136'],true))throw new \DomainException('Select an exact accepted Merivale design inventory.');
         $programs=[];$files=[];$seen=[];
         foreach(['northbridge-masters135.json','northbridge-education135.json','northbridge-doctoral'.$edition.'.json']as$name){
             $path=__DIR__.'/../../database/graduate/'.$name;
-            if(!is_readable($path))throw new \DomainException('The complete Northbridge design inventory is unavailable.');
+            if(!is_readable($path))throw new \DomainException('The complete Merivale design inventory is unavailable.');
             $raw=file_get_contents($path);$book=json_decode($raw,true,512,JSON_THROW_ON_ERROR);
             $expectedKind='northbridge-curricula'.(str_contains($name,'doctoral')?$edition:'135');
-            if(($book['version']??null)!==1||($book['kind']??null)!==$expectedKind||!is_array($book['programs']??null)||!array_is_list($book['programs']))throw new \DomainException('Exact Northbridge design data required.');
+            if(($book['version']??null)!==1||($book['kind']??null)!==$expectedKind||!is_array($book['programs']??null)||!array_is_list($book['programs']))throw new \DomainException('Exact Merivale design data required.');
             foreach($book['programs']as$p){$key=$p['code']??null;if(!is_string($key)||isset($seen[$key]))throw new \DomainException('Distinct selected graduate programme identities required.');$seen[$key]=true;$programs[]=$p;}
             $files[]=['path'=>'database/graduate/'.$name,'sha256'=>hash('sha256',$raw)];
         }
@@ -181,7 +181,7 @@ final class CurriculumDesign
     }
 
     /** Complete engineering definition validation; approval and operation remain separate. */
-    public static function validateNorthbridge(array$p):array
+    public static function validateMerivale(array$p):array
     {
         $errors=[];$warnings=[];$full=[];$part=[];$selected=null;$courses=[];$requirements=[];$allocation=[];
         try{
@@ -206,7 +206,7 @@ final class CurriculumDesign
                         foreach($c['sourceRefs']??[]as$ref)if(($ref['sourceId']??null)===($range['sourceId']??null)&&preg_match('/^[a-f0-9]{64}$/D',$ref['sha256']??'')&&!empty($range['pages'])&&!array_diff($range['pages'],$ref['pages']??[]))$rangeZero=true;
                     }
                     $proposal=$c['zeroCreditParticipationDesign']??null;$designedZero=str_starts_with($p['programKey'],'nb136:')&&$participation&&Policy::creditUnits($rule['maximum'])===0&&is_array($proposal)&&($proposal['status']??null)==='proposed-owner-adoption'&&($proposal['reference']??null)==='graduate136-doctoral-amendments'&&($proposal['sourceCreditsVerifiedZero']??null)===false&&($proposal['degreeApplicableCredits']??null)===0;
-                    if(!$fixedZero&&!$rangeZero&&!$designedZero)throw new \DomainException('Zero default requires exact source-zero/range evidence or an explicit non-credit Northbridge136 participation amendment; unknown credits remain blocked.');
+                    if(!$fixedZero&&!$rangeZero&&!$designedZero)throw new \DomainException('Zero default requires exact source-zero/range evidence or an explicit non-credit Merivale136 participation amendment; unknown credits remain blocked.');
                 }
                 if(isset($c['sourceCredits'])&&is_numeric($c['sourceCredits'])&&Policy::creditUnits($c['sourceCredits'])!==$units)throw new \DomainException('A documented fixed source credit cannot be altered by the new-course default.');
                 if(isset($physical[$code])){if($c['title']!==$physical[$code]['course_Name']||$units!==Policy::creditUnits($physical[$code]['course_Credits']))throw new \DomainException('The approved physical Forensic course title and credits must remain exact.');}
@@ -233,13 +233,13 @@ final class CurriculumDesign
             $admission=self::nbAdmission($p,$selected);if(!is_array($admission)||!is_string($admission['previousDegree']??null)||!is_numeric($admission['minimumEntryGpa']??null)||$admission['minimumEntryGpa']<0||$admission['minimumEntryGpa']>4||!is_array($admission['requirements']??null)||!$admission['requirements']||($admission['noAutomaticWaiver']??null)!==true||($admission['personSpecificApprovalRequired']??null)!==true)throw new \DomainException('A complete explicit admission evidence contract is required.');
             foreach(['requirements','foundationRequirements','testRequirements']as$f){if(!is_array($admission[$f]??null)||!array_is_list($admission[$f]))throw new \DomainException('Typed admission and foundation/test requirements required.');foreach($admission[$f]as$a)if(!is_array($a)||!is_string($a['id']??null)||!is_bool($a['required']??null))throw new \DomainException('Admission requirements need exact identities and explicit required/optional states.');}
             if(($p['graduation']['automaticAward']??null)!==false||($p['graduation']['finalClearanceAuthority']??null)!=='separate-owner-approval-required'||!is_array($p['graduation']['requirements']??null)||!$p['graduation']['requirements'])throw new \DomainException('Degree requirement completion must remain separate from final clearance and award.');
-            if(!is_array($p['northbridgeDecisions']??null)||!$p['northbridgeDecisions']||!is_array($p['sourceDepartures']??null)||!is_array($p['sourceRefs']??null))throw new \DomainException('Reference facts and Northbridge design provenance must remain explicit.');
+            if(!is_array($p['northbridgeDecisions']??null)||!$p['northbridgeDecisions']||!is_array($p['sourceDepartures']??null)||!is_array($p['sourceRefs']??null))throw new \DomainException('Reference facts and Merivale design provenance must remain explicit.');
             foreach($p['sourceRefs']as$ref){
                 if(!is_array($ref)||!is_string($ref['sourceId']??$ref['id']??null)||!preg_match('/^[a-f0-9]{64}$/D',$ref['sha256']??''))throw new \DomainException('External source references require exact identities and artifact hashes.');
                 if(isset($ref['pages'])){if(!is_array($ref['pages'])||!$ref['pages']||count(array_filter($ref['pages'],static fn($v)=>is_int($v)&&$v>0))!==count($ref['pages']))throw new \DomainException('PDF source references require exact page numbers.');}
                 elseif(!is_string($ref['url']??null)||!str_starts_with($ref['url'],'https://')||!is_string($ref['section']??null)||trim($ref['section'])==='')throw new \DomainException('Web source references require their exact URL and reviewed section, not inferred catalogue pages.');
             }
-            $warnings[]='Complete Northbridge design is not official external institutional certification or target-bound publication authority.';
+            $warnings[]='Complete Merivale design is not official external institutional certification or target-bound publication authority.';
         }catch(\DomainException|\TypeError|\ValueError $e){$errors[]=$e->getMessage();}
         return ['valid'=>!$errors,'designComplete'=>!$errors,'errors'=>$errors,'warnings'=>$warnings,'code'=>$p['code']??null,
             'credits'=>$requirements['credits']??$p['credits']??null,'courseCount'=>count($courses),'selectedAlternative'=>$selected,
@@ -251,7 +251,7 @@ final class CurriculumDesign
     public static function northbridgeNative(array$p,?array$identityMap=null):array
     {
         $map=$identityMap??[];if(isset($map['alternative']))$p['selectedAlternative']=$map['alternative'];
-        $validation=self::validateNorthbridge($p);if(!$validation['valid'])throw new \DomainException(implode(' ',$validation['errors']));
+        $validation=self::validateMerivale($p);if(!$validation['valid'])throw new \DomainException(implode(' ',$validation['errors']));
         [$r,$alternative,$path]=self::nbRoute($p);$default=$p['defaultAlternative']??$p['requirements']['defaultAlternative']??null;
         $programKey=$map['programKey']??($p['programKey'].($alternative!==null&&$alternative!==$default?':route-'.$alternative:''));$source=$map['sourceId']??($programKey.':northbridge-design');
         $code=$map['programCode']??$p['code'];$policy=$map['policyKey']??($programKey.':g01-g18');$first=$map['firstTerm']??$p['firstTerm'];$last=array_key_exists('lastTerm',$map)?$map['lastTerm']:$p['lastTerm'];
@@ -399,7 +399,7 @@ final class CurriculumDesign
         foreach($r['researchRequirements']??[]as$q){$units=0;$occurrences=0;foreach($q['courses']as$key){$occurrences+=$counts[$key]??0;$units+=($counts[$key]??0)*Policy::creditUnits($courses[$key]['credits']);}if($units<Policy::creditUnits($q['minimumCredits'])||$units>Policy::creditUnits($q['maximumCredits'])||$occurrences<$q['minimumOccurrences'])throw new \DomainException('Research sequence fails exact credit/occurrence bounds.');}
         foreach($r['constraints']??[]as$q){$scope=($q['allocationRole']??'all')==='elective'?array_keys($matched):array_keys($done);if($q['type']==='category-count'){$categories=[];foreach($scope as$key){$value=$courses[$key][$q['attribute']]??$courses[$key]['attributes'][$q['attribute']]??null;if(!is_string($value)||$value==='')throw new \DomainException('Curriculum breadth needs explicit course categories.');$categories[$value]=($categories[$value]??0)+1;}if(count($categories)<$q['minimumDistinct']||max($categories)>$q['maximumPerCategory'])throw new \DomainException('Chosen path fails exact breadth constraints.');}
             elseif($q['type']==='reviewed-course-selection'){if(count($scope)<($q['minimumCourses']??PHP_INT_MAX)||!isset($nodes[$q['evidence']??'']))throw new \DomainException('Thematic requirement needs exact reviewed course selection evidence.');}
-            else throw new \DomainException('Unsupported Northbridge curriculum constraint cannot be silently ignored.');}
+            else throw new \DomainException('Unsupported Merivale curriculum constraint cannot be silently ignored.');}
         return['credits'=>$total/100,'courses'=>array_keys($done),'occurrences'=>$counts,'electiveAllocation'=>array_keys($matched),'terms'=>count($path)];
     }
     private static function nbPartTime(array$full,array$courses,array$nodes):array

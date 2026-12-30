@@ -11,12 +11,12 @@ function student_profile_graduate_prospective(PDO $pdo,int $studentID,int $curre
         $q->execute([$studentID,$currentTerm]);
         foreach($q->fetchAll(PDO::FETCH_COLUMN)as$effective){
             try {
-                $binding=\Northbridge\Graduate\OriginalTransitionService::binding($pdo,$studentID,(int)$effective);
+                $binding=\Merivale\Graduate\OriginalTransitionService::binding($pdo,$studentID,(int)$effective);
                 if($binding===null)throw new DomainException('A prospective binding needs review.');
                 $out['bindings'][]=['name'=>$binding['program']['program_Name'],'programKey'=>$binding['program']['program_Key'],'effectiveTerm'=>(int)$effective,'degreeLevel'=>$binding['program']['degree_Level']];
             } catch(Throwable){$out['reviewRequired']=true;}
         }
-        $q=$pdo->prepare('SELECT a.effective_Term FROM NB_GraduateProvisioningReceipt r JOIN NB_GraduateAssignment a USING(assignment_ID) WHERE r.student_ID=? AND a.effective_Term>? ORDER BY a.effective_Term');$q->execute([$studentID,$currentTerm]);foreach($q->fetchAll(PDO::FETCH_COLUMN)as$effective){try{$binding=(new \Northbridge\Graduate\Identity($pdo))->student($studentID,(int)$effective);if(!$binding)throw new DomainException('Initial graduate binding requires review.');$out['bindings'][]=['name'=>$binding['program']['program_Name'],'programKey'=>$binding['program']['program_Key'],'effectiveTerm'=>(int)$effective,'degreeLevel'=>$binding['program']['degree_Level']];}catch(Throwable){$out['reviewRequired']=true;}}
+        $q=$pdo->prepare('SELECT a.effective_Term FROM NB_GraduateProvisioningReceipt r JOIN NB_GraduateAssignment a USING(assignment_ID) WHERE r.student_ID=? AND a.effective_Term>? ORDER BY a.effective_Term');$q->execute([$studentID,$currentTerm]);foreach($q->fetchAll(PDO::FETCH_COLUMN)as$effective){try{$binding=(new \Merivale\Graduate\Identity($pdo))->student($studentID,(int)$effective);if(!$binding)throw new DomainException('Initial graduate binding requires review.');$out['bindings'][]=['name'=>$binding['program']['program_Name'],'programKey'=>$binding['program']['program_Key'],'effectiveTerm'=>(int)$effective,'degreeLevel'=>$binding['program']['degree_Level']];}catch(Throwable){$out['reviewRequired']=true;}}
     } catch(PDOException $e){if((int)($e->errorInfo[1]??0)!==1146)$out['reviewRequired']=true;}
     catch(Throwable){$out['reviewRequired']=true;}
     return$out;
@@ -46,14 +46,14 @@ function student_profile_graduate_metadata(PDO $pdo, int $studentID): array
     try {
         require_once __DIR__.'/graduate/Repository.php';
         $timeline = require __DIR__.'/../config/academic-timeline.php';
-        $term = \Northbridge\Graduate\Repository::term($timeline['current_semester']);
+        $term = \Merivale\Graduate\Repository::term($timeline['current_semester']);
         if ($term === null) return ['program'=>null, 'reviewRequired'=>true];
-        $context = (new \Northbridge\Graduate\Repository($pdo))->context($studentID, $term);
-        $department=null;if(isset($context['originalTransition'])){$identity=(new \Northbridge\Graduate\Identity($pdo))->student($studentID,$term);$q=$pdo->prepare('SELECT dept_Name FROM Department WHERE dept_ID=?');$q->execute([$identity['identity']['dept_ID']??0]);$department=$q->fetchColumn()?:null;}
+        $context = (new \Merivale\Graduate\Repository($pdo))->context($studentID, $term);
+        $department=null;if(isset($context['originalTransition'])){$identity=(new \Merivale\Graduate\Identity($pdo))->student($studentID,$term);$q=$pdo->prepare('SELECT dept_Name FROM Department WHERE dept_ID=?');$q->execute([$identity['identity']['dept_ID']??0]);$department=$q->fetchColumn()?:null;}
         $prospective=student_profile_graduate_prospective($pdo,$studentID,$term);
-        $binding=(new \Northbridge\Graduate\Identity($pdo))->student($studentID,$term);
+        $binding=(new \Merivale\Graduate\Identity($pdo))->student($studentID,$term);
         $parentBinding=$binding;
-        if($parentBinding===null&&!$prospective['reviewRequired']&&count($prospective['bindings'])===1)$parentBinding=(new \Northbridge\Graduate\Identity($pdo))->student($studentID,$prospective['bindings'][0]['effectiveTerm']);
+        if($parentBinding===null&&!$prospective['reviewRequired']&&count($prospective['bindings'])===1)$parentBinding=(new \Merivale\Graduate\Identity($pdo))->student($studentID,$prospective['bindings'][0]['effectiveTerm']);
         $q=$pdo->prepare('SELECT major_ID FROM Student WHERE student_ID=?');$q->execute([$studentID]);
         $parentReviewed=$parentBinding!==null&&(int)($parentBinding['identity']['major_ID']??0)===(int)$q->fetchColumn();
         return ['program'=>$context['program'] ?? null, 'recordedProgram'=>$recorded, 'reviewRequired'=>($context['status'] ?? null) !== 'configured'||$prospective['reviewRequired'], 'prospective'=>$prospective['bindings'], 'programDepartment'=>$department,
@@ -118,10 +118,10 @@ function student_profile_read(PDO $pdo, int $studentID): ?array
         $metadata=student_profile_graduate_metadata($pdo,$studentID);
         $academic['Graduate Degree']=in_array($row['graduate_Degree'],["Master's",'PhD'],true)?$row['graduate_Degree']:'Requires registrar review';
         $futureProgram=!($metadata['prospectiveReviewRequired']??true)&&count($metadata['prospective']??[])===1?$metadata['prospective'][0]:null;
-        $academic['Graduate Program']=$metadata['program']['program_Name'] ?? ($futureProgram!==null?$futureProgram['name'].' — approved prospective, effective '.\Northbridge\Graduate\CourseVersion::termLabel($futureProgram['effectiveTerm']):($metadata['recordedProgram']['program_Name']??'Academic program assignment requires advisor review'));
+        $academic['Graduate Program']=$metadata['program']['program_Name'] ?? ($futureProgram!==null?$futureProgram['name'].' — approved prospective, effective '.\Merivale\Graduate\CourseVersion::termLabel($futureProgram['effectiveTerm']):($metadata['recordedProgram']['program_Name']??'Academic program assignment requires advisor review'));
         if(($metadata['programDepartment']??null)!==null)$academic['Current Program Department']=$metadata['programDepartment'];
         if($metadata['program']===null && trim((string)($row['major_Name']??''))!=='')$academic[!empty($metadata['parentIdentityReviewed'])?'Reviewed graduate parent identity':'Recorded legacy major label (unreviewed)']=$row['major_Name'];
-        foreach($metadata['prospective']??[]as$future)$academic['Approved prospective program ('.\Northbridge\Graduate\CourseVersion::termLabel($future['effectiveTerm']).')']=$future['name'];
+        foreach($metadata['prospective']??[]as$future)$academic['Approved prospective program ('.\Merivale\Graduate\CourseVersion::termLabel($future['effectiveTerm']).')']=$future['name'];
         if ($metadata['reviewRequired']) $reviews[]=$futureProgram!==null&&!empty($metadata['parentIdentityReviewed'])&&$metadata['program']===null
             ?'Your approved prospective program is shown below. Current-term academic eligibility and progression remain subject to separate review.'
             :'Graduate program details require advisor review. Recorded identity and enrollment type are shown below; no academic eligibility is implied.';

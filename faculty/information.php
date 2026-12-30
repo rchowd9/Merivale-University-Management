@@ -73,7 +73,7 @@ page_start('My Profile', 'Faculty', 'faculty/information.php', null, false);
                 <div><dt>User ID</dt><dd><?= e($account['user_ID']) ?></dd></div>
                 <div><dt>Role</dt><dd>Faculty</dd></div>
                 <div><dt>Employment Type</dt><dd><?= e($account['faculty_Type']) ?></dd></div>
-                <div><dt>University</dt><dd>Northbridge University</dd></div>
+                <div><dt>University</dt><dd>Merivale University</dd></div>
             </dl>
         </aside>
     </div>

@@ -31,12 +31,12 @@ final class AdminAccountUnlock
     {
         $q=$this->pdo->prepare('SELECT l.*,u.user_Type identity_Role FROM Login l JOIN User u USING(user_ID) WHERE l.user_ID=?'.($lock?' FOR UPDATE':''));$q->execute([$id]);$a=$q->fetch(PDO::FETCH_ASSOC);
         if(!$a)throw new AdminUsersDenied('This account is unavailable for unlocking.');
-        $s=Northbridge\Account\Access::state($this->pdo,$id,$lock);$scope=$this->scope();
+        $s=Merivale\Account\Access::state($this->pdo,$id,$lock);$scope=$this->scope();
         $clear=$a;$clear['lock_var']=0;$clear['no_Of_Tries']=0;
         $eligible=$a['identity_Role']===$a['user_Type']
-            &&hash_equals((string)($scope['accounts'][(string)$id]??''),Northbridge\Account\Access::credential($a))
-            &&Northbridge\Account\Access::knownSecurityLock($a,$s)
-            &&Northbridge\Account\Access::decision($clear,$s)['allowed'];
+            &&hash_equals((string)($scope['accounts'][(string)$id]??''),Merivale\Account\Access::credential($a))
+            &&Merivale\Account\Access::knownSecurityLock($a,$s)
+            &&Merivale\Account\Access::decision($clear,$s)['allowed'];
         return ['login'=>$a,'state'=>$s,'eligible'=>$eligible,'scopeHash'=>$scope['hash']??'',
             'version'=>hash('sha256',json_encode([$a,$s,$scope['hash']??''],JSON_THROW_ON_ERROR))];
     }
@@ -67,9 +67,9 @@ final class AdminAccountUnlock
             if(!$p['eligible'])throw new AdminAccountUnlockIneligible(self::denialMessage());
             if(!hash_equals($p['version'],$version))throw new AdminUsersDenied('This account changed. Reload the profile before confirming an unlock.');
             $this->pdo->prepare('UPDATE Login SET lock_var=0,no_Of_Tries=0 WHERE user_ID=?')->execute([$id]);
-            Northbridge\Account\Access::security($this->pdo,$p['login'],'None');
+            Merivale\Account\Access::security($this->pdo,$p['login'],'None');
             $after=$p['login'];$after['lock_var']=0;$after['no_Of_Tries']=0;
-            Northbridge\Account\Access::event($this->pdo,'login-security-clear',$p['login'],$after,
+            Merivale\Account\Access::event($this->pdo,'login-security-clear',$p['login'],$after,
                 ['action'=>'admin-unlock','adminId'=>$this->actor,'scopeHash'=>$p['scopeHash'],'passwordChanged'=>false,'accessRestrictionChanged'=>false]);
             if($fault)$fault();
             $this->pdo->commit();
