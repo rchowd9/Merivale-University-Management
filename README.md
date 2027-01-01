@@ -23,8 +23,9 @@ A PHP and MySQL university portal for administration, students, faculty, and sta
 3. Import `schema.sql`, then optionally import `sampleData.sql`.
 4. Open the project through Apache, for example `http://localhost/Merivale/Merivale-University-Management/`.
 
-For an existing database, apply `database/migrations/20261229_account_access.sql`
-once before signing in. The account access table is required for session validation.
+For an existing database, apply the SQL files in `database/migrations/` once before
+signing in or using academic scheduling. The migrations add account access and the
+reviewed academic course, section, and meeting metadata used by the application.
 
 The default database settings are:
 
