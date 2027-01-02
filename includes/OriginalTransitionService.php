@@ -1,6 +1,6 @@
 <?php
 declare(strict_types=1);
-namespace Northbridge\Graduate;
+namespace Merivale\Graduate;
 require_once __DIR__.'/MetadataRevision.php';
 require_once __DIR__.'/OriginalTransition.php';
 require_once __DIR__.'/CourseVersion.php';
@@ -71,17 +71,17 @@ final class OriginalTransitionService
     }
     private static function registry():array
     {
-        $path=realpath(getenv('NORTHBRIDGE_GRADUATE_TRANSITION_FILE')?:__DIR__.'/../../config/graduate-original-transition-approvals.json');$root=realpath(__DIR__.'/../..');
+        $path=realpath(getenv('MERIVALE_GRADUATE_TRANSITION_FILE')?:__DIR__.'/../../config/graduate-original-transition-approvals.json');$root=realpath(__DIR__.'/../..');
         if(!$path||!is_readable($path))throw new \DomainException('Graduate transition authority is unavailable.');
         $bytes=file_get_contents($path);$r=json_decode($bytes,true,512,JSON_THROW_ON_ERROR);
         if(($r['version']??null)!==1||($r['kind']??null)!=='graduate-original-transition-registry'||!is_array($r['packets']??null)||!is_array($r['allowedTargets']??null)||!is_array($r['revoked']??null))throw new \DomainException('Graduate transition registry requires review.');
-        if($r['packets']||$r['allowedTargets']){if(str_starts_with($path,$root.'/')||!self::sha(getenv('NORTHBRIDGE_GRADUATE_TRANSITION_SHA256'))||!hash_equals(getenv('NORTHBRIDGE_GRADUATE_TRANSITION_SHA256'),hash('sha256',$bytes)))throw new \DomainException('Nonempty transition authority must be private and independently hash-pinned.');}
+        if($r['packets']||$r['allowedTargets']){if(str_starts_with($path,$root.'/')||!self::sha(getenv('MERIVALE_GRADUATE_TRANSITION_SHA256'))||!hash_equals(getenv('MERIVALE_GRADUATE_TRANSITION_SHA256'),hash('sha256',$bytes)))throw new \DomainException('Nonempty transition authority must be private and independently hash-pinned.');}
         return['data'=>$r,'path'=>$path,'hash'=>hash('sha256',$bytes)];
     }
     private static function packet(\PDO $pdo,string $hash):array
     {
         if(!self::sha($hash))throw new \DomainException('Select an exact reviewed transition packet.');$r=self::registry();$db=$pdo->query('SELECT DATABASE()')->fetchColumn();
-        if(!is_string($db)||preg_match('/^northbridge_ow_rebuild_2026_([1-9][0-9]*)$/D',$db,$m)!==1||(int)$m[1]<=133||($r['data']['allowedTargets'][$db]['reviewed']??null)!==true)throw new \DomainException('This protected database is not an approved fresh transition target.');
+        if(!is_string($db)||preg_match('/^merivale_ow_rebuild_2026_([1-9][0-9]*)$/D',$db,$m)!==1||(int)$m[1]<=133||($r['data']['allowedTargets'][$db]['reviewed']??null)!==true)throw new \DomainException('This protected database is not an approved fresh transition target.');
         $p=$r['data']['packets'][$hash]??null;if(!is_array($p)||Identity::hash($p)!==$hash||in_array($hash,$r['data']['revoked'],true)||isset($p['request']['bindingAuthorization'])&&in_array(Identity::hash($p['request']['bindingAuthorization']),$r['data']['revoked'],true))throw new \DomainException('The exact transition packet is missing, changed or revoked.');
         return['packet'=>$p,'registry'=>$r,'database'=>$db,'packetHash'=>$hash];
     }
@@ -103,8 +103,8 @@ final class OriginalTransitionService
             ||Identity::hash($scope['programs'][$key]??null)!==Identity::hash($metadata['target']??null))throw new \DomainException('The original student, profile, history, assignment or immutable metadata changed.');
         $p=$packet['profile'];if(($p['kind']??null)!=='graduate-original-transition-profile'||($p['studentId']??null)!==$sid||($p['programKey']??null)!==$key||($p['degreeLevel']??null)!==$o['degreeLevel']||($p['employment']??null)!==$o['employment']||($p['originalProfileHash']??null)!==$captured['profileHash']||($p['preserveRecordedProfile']??null)!==true||($p['firstYearInitialization']??null)!==false||($request['profileReview']['proposedProfileHash']??null)!==Identity::hash($p))throw new \DomainException('The additive graduate profile must preserve recorded identity and academic facts.');
         $synthetic=($scope['syntheticEngineering']??null)===true;
-        foreach($metadata['sources']??[]as$source)if(!$source||!($source['review_Status']==='verified'&&in_array($source['authority'],['northbridge','official'],true)||$synthetic&&in_array($database,['northbridge_ow_rebuild_2026_134','northbridge_ow_rebuild_2026_1381'],true)&&$source['authority']==='synthetic'&&$source['review_Status']==='synthetic'))throw new \DomainException('Every target program, policy and course source requires independent approval.');
-        $reviewedStatus=static fn($status)=>$status==='verified'||$synthetic&&in_array($database,['northbridge_ow_rebuild_2026_134','northbridge_ow_rebuild_2026_1381'],true)&&$status==='synthetic';if(!$reviewedStatus($metadata['policy']['review_Status']??null)||($metadata['policy']['degree_Level']??null)!==$o['degreeLevel'])throw new \DomainException('Exact reviewed degree-specific policy evidence is required.');
+        foreach($metadata['sources']??[]as$source)if(!$source||!($source['review_Status']==='verified'&&in_array($source['authority'],['merivale','official'],true)||$synthetic&&in_array($database,['merivale_ow_rebuild_2026_134','merivale_ow_rebuild_2026_1381'],true)&&$source['authority']==='synthetic'&&$source['review_Status']==='synthetic'))throw new \DomainException('Every target program, policy and course source requires independent approval.');
+        $reviewedStatus=static fn($status)=>$status==='verified'||$synthetic&&in_array($database,['merivale_ow_rebuild_2026_134','merivale_ow_rebuild_2026_1381'],true)&&$status==='synthetic';if(!$reviewedStatus($metadata['policy']['review_Status']??null)||($metadata['policy']['degree_Level']??null)!==$o['degreeLevel'])throw new \DomainException('Exact reviewed degree-specific policy evidence is required.');
         $physicalVersions=[];foreach($metadata['courses']??[]as$c){if(!$reviewedStatus($c['review_Status']??null))throw new \DomainException('Every exact course version requires reviewed source status.');if(!isset($request['bindingAuthorization']))foreach(['prerequisites_JSON','corequisites_JSON']as$field)if(!is_string($c[$field]??null)||!self::graph(json_decode($c[$field],true),$metadata['courses']))throw new \DomainException('Exact prerequisite and corequisite evidence remains unresolved.');if(isset($physicalVersions[$c['relational_Course_ID']]))throw new \DomainException('A program term cannot ambiguously associate multiple versions of one physical course.');$physicalVersions[$c['relational_Course_ID']]=true;$physical=$metadata['physical'][$c['relational_Course_ID']]??null;if(!$physical||$physical['course_Type']!=='Graduate'||$c['degree_Level']!==$o['degreeLevel']||!CourseVersion::applies($c,$request['effectiveTerm'])||Policy::creditUnits($physical['course_Credits'])!==Policy::creditUnits($c['credits']))throw new \DomainException('The exact graduate physical course versions do not match this program and term.');}
         if(($packet['metadataHash']??null)!==Identity::hash($metadata))throw new \DomainException('All source, policy, physical course and mapping rows must match the reviewed metadata hash.');
         $requirements=json_decode($metadata['version']['requirements_JSON'],true,512,JSON_THROW_ON_ERROR);$residentOnly=$requirements['residentOnlyCourseKeys']??[];$capstone=$requirements['capstone']['courseKey']??null;if(is_string($capstone))$residentOnly[]=$capstone;$residentOnly=array_merge($residentOnly,$requirements['clinicalCourseKeys']??[]);foreach($packet['applicability']as$map)if(($map['targetCourseKey']??null)!==null&&in_array($map['targetCourseKey'],$residentOnly,true)&&($map['resident']??null)!==true)throw new \DomainException('Capstone and clinical applicability must be resident under the approved project rules.');

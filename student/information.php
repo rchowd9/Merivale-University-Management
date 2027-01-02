@@ -43,7 +43,7 @@ page_start('My Profile','Student','student/information.php',null,$error!=='');
                 <dl class="profile-fields">
                     <div><dt>User ID</dt><dd><?= e($student['user_ID']) ?></dd></div>
                     <div><dt>Role</dt><dd>Student</dd></div>
-                    <div><dt>University</dt><dd>Northbridge University</dd></div>
+                    <div><dt>University</dt><dd>Merivale University</dd></div>
                 </dl>
             </aside>
         </div>

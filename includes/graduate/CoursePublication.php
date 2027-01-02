@@ -26,7 +26,7 @@ final class CoursePublication
             ||!preg_match('/^[a-f0-9]{64}$/D',$course['approvedVersionHash']??'')||Identity::hash($v)!==$course['approvedVersionHash']
             ||!preg_match('/^[a-f0-9]{64}$/D',$course['approvedVersionSourceHash']??'')||Identity::hash($s)!==$course['approvedVersionSourceHash']
             ||($s['source_ID']??null)!==($v['source_ID']??null)||isset($course['versionCompatibility'])
-            ||!($v['review_Status']==='verified'&&$s['review_Status']==='verified'&&in_array($s['authority'],['official','northbridge'],true)
+            ||!($v['review_Status']==='verified'&&$s['review_Status']==='verified'&&in_array($s['authority'],['official','merivale'],true)
                 ||$v['review_Status']==='synthetic'&&$s['review_Status']==='synthetic'&&$s['authority']==='synthetic'))throw new \DomainException('Existing immutable course-version and source require exact reviewed row hashes.');
         self::versionView($course);
         return$action;

@@ -2,13 +2,13 @@
 declare(strict_types=1);
 require_once __DIR__.'/../includes/layout.php';require_role(['Admin']);require_once __DIR__.'/../includes/admin.php';require_admin($pdo);
 require_once __DIR__.'/../includes/graduate/MappingReview.php';
-use Northbridge\Graduate\MappingReview;
+use Merivale\Graduate\MappingReview;
 header('Cache-Control: no-store, private');header('X-Robots-Tag: noindex, nofollow');
 if(!in_array($_SERVER['REQUEST_METHOD'],['GET','HEAD'],true)){http_response_code(405);header('Allow: GET, HEAD');exit('Graduate mapping review is read-only.');}
 $id=$_GET['student']??'';
 if(array_diff(array_keys($_GET),['student'])||!is_string($id)||($id!==''&&(!preg_match('/^[1-9][0-9]{0,9}$/D',$id)||(int)$id>2147483647))){http_response_code(400);exit('Select an exact student ID.');}
 $packet=null;$selected=null;$error='';
-$mappingConfigured=runtime_value('NORTHBRIDGE_GRADUATE_MAPPING_REVIEW_FILE','')!=='';
+$mappingConfigured=runtime_value('MERIVALE_GRADUATE_MAPPING_REVIEW_FILE','')!=='';
 try {
     if ($mappingConfigured || $id!=='') {
         $pdo->exec('SET TRANSACTION READ ONLY');$pdo->beginTransaction();

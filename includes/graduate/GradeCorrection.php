@@ -1,6 +1,6 @@
 <?php
 declare(strict_types=1);
-namespace Northbridge\Graduate;
+namespace Merivale\Graduate;
 require_once __DIR__.'/Progression.php';
 require_once __DIR__.'/GradingAuthorization.php';
 /** Graduate branch of the existing Admin correction ledger. No first-entry or milestone writer. */
@@ -13,7 +13,7 @@ final class GradeCorrection
         $q=$pdo->prepare("SELECT a.*,p.degree_Level,p.policy_Key FROM NB_GraduateAssignment a JOIN NB_GraduateProgramVersion p USING(program_Key) WHERE a.student_ID=? AND a.effective_Term<=? AND a.approval_Status='approved' ORDER BY a.effective_Term DESC,assignment_ID DESC LIMIT 1");$q->execute([$sid,$term]);$a=$q->fetch();if(!$a)throw new \DomainException('Exact graduate program assignment requires review.');
         $q=$pdo->prepare('SELECT c.*,s.review_Status source_Status,s.authority FROM NB_GraduateCourseVersion c JOIN NB_GraduateProgramCourse pc USING(course_Key) JOIN NB_GraduateSource s USING(source_ID) WHERE pc.program_Key=? AND c.relational_Course_ID=?');$q->execute([$a['program_Key'],$row['course_ID']]);$matches=[];foreach($q as$c)if(CourseVersion::applies($c,$term))$matches[]=$c;
         if(count($matches)!==1)throw new \DomainException('An unambiguous exact graduate course version is required.');$c=$matches[0];
-        if($c['degree_Level']!==$a['degree_Level']||$c['review_Status']!=='verified'||$c['source_Status']!=='verified'||!in_array($c['authority'],['official','northbridge'],true))throw new \DomainException('Approved graduate course and policy evidence is required.');
+        if($c['degree_Level']!==$a['degree_Level']||$c['review_Status']!=='verified'||$c['source_Status']!=='verified'||!in_array($c['authority'],['official','merivale'],true))throw new \DomainException('Approved graduate course and policy evidence is required.');
         MetadataRevision::assertReadable($pdo,'course',$c);$q=$pdo->prepare('SELECT course_Key FROM NB_GraduateOfferingReceipt WHERE CRN=?');$q->execute([$crn]);$offering=$q->fetchColumn();if($offering&&$offering!==$c['course_Key'])throw new \DomainException('Historical offering and graduate course versions differ.');
         return['version_Key'=>$c['course_Key'],'graduateTerm'=>$term,'assignment'=>$a,'version'=>$c];
     }

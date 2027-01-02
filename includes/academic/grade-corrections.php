@@ -12,7 +12,7 @@ final class AdminCorrectionPolicy
     public const REVISION='NB-admin-UG-correction-v2';
     public static function definition():array
     {
-        return ['revision'=>self::REVISION,'authority'=>'northbridge-project-owner-decision',
+        return ['revision'=>self::REVISION,'authority'=>'merivale-project-owner-decision',
             'studentLevel'=>'Undergraduate','studentStatus'=>'current','grades'=>'approved-final-letter-grades',
             'required'=>['Write Admin','reason','request reference','authorization attestation','exact confirmation'],
             'futureTerms'=>false,'specialGrades'=>false,'firstEntry'=>false,'academicCompletion'=>'separate'];
@@ -20,9 +20,9 @@ final class AdminCorrectionPolicy
     public static function enabled():bool
     {
         $p=require dirname(__DIR__,2).'/config/admin-grade-corrections.php';
-        $switch=getenv('NORTHBRIDGE_ADMIN_GRADE_CORRECTIONS_ENABLED');
+        $switch=getenv('MERIVALE_ADMIN_GRADE_CORRECTIONS_ENABLED');
         return ($p['enabled']??false)===true&&($p['policy']??null)===self::REVISION
-            &&($p['authority']??null)==='northbridge-project-owner-decision'
+            &&($p['authority']??null)==='merivale-project-owner-decision'
             &&($switch===false||$switch==='1');
     }
     public static function proof(array $p,string $database):bool
@@ -39,7 +39,7 @@ function grade_original_release_valid(array $r,string $db,DateTimeImmutable $ins
 {
     require_once dirname(__DIR__).'/faculty-grades.php';
     $policy=json_decode($r['evidence_JSON']??'null',true);
-    if(($policy['kind']??null)==='northbridge-final-grade-entry')return FinalGradePolicy::proof($r,$db,$instant,$base);
+    if(($policy['kind']??null)==='merivale-final-grade-entry')return FinalGradePolicy::proof($r,$db,$instant,$base);
     $valid=$r['release_Kind']==='immediate-final'&&$r['course_Type']==='Undergraduate'&&$r['student_Type']==='Undergraduate'
         &&isset(Merivale\Academic\Transcript::POINTS[$r['Grade']])&&$r['Grade']===$base
         &&$r['course_ID']===$r['history_Course']&&$r['course_ID']===$r['section_Course']
@@ -47,7 +47,7 @@ function grade_original_release_valid(array $r,string $db,DateTimeImmutable $ins
     $dates=[];foreach(['submitted_At','released_At']as$k){$v=DateTimeImmutable::createFromFormat('!Y-m-d H:i:s.u',(string)$r[$k],new DateTimeZone('UTC'));if(!$v||$v->format('Y-m-d H:i:s.u')!==$r[$k])return false;$dates[$k]=$v;}
     if($dates['released_At']<$dates['submitted_At']||$dates['released_At']>$instant)return false;
     try{$e=json_decode($r['evidence_JSON'],true,512,JSON_THROW_ON_ERROR);$valid=$valid&&is_array($e)&&Merivale\Academic\CourseVersions::hash($e)===$r['window_Hash']&&($e['reviewed']??false)===true&&($e['gradeKind']??null)==='final'&&($e['CRN']??null)===(int)$r['CRN']&&($e['semester_ID']??null)===(int)$r['semester_ID']&&($e['course_ID']??null)===$r['course_ID'];
-        if(($e['synthetic']??false)===true&&(!in_array($db,['northbridge_ow_rebuild_2026_81','northbridge_ow_rebuild_2026_88'],true)||getenv('NORTHBRIDGE_GRADE_TEST_POLICIES')!=='1'))return false;
+        if(($e['synthetic']??false)===true&&(!in_array($db,['merivale_ow_rebuild_2026_81','merivale_ow_rebuild_2026_88'],true)||getenv('MERIVALE_GRADE_TEST_POLICIES')!=='1'))return false;
     }catch(JsonException|TypeError){return false;}return $valid;
 }
 function grade_release_rows(PDO $pdo,int $sid):array
@@ -65,7 +65,7 @@ function grade_correction_states(PDO $pdo,int $sid):array
         $graduate=($projection['student_Type']??null)==='Graduate'&&($projection['course_Type']??null)==='Graduate';$versionKey=$version['course']['version_Key']??null;if($graduate){require_once dirname(__DIR__).'/graduate/GradeCorrection.php';try{$versionKey=\Merivale\Graduate\GradeCorrection::course($pdo,$sid,$crn,$projection)['version_Key'];}catch(Throwable){$valid=false;}}
         foreach($chain as$i=>$r){try{$p=json_decode($r['payload_JSON'],true,512,JSON_THROW_ON_ERROR);$valid=$valid&&Merivale\Academic\CourseVersions::hash($p)===$r['payload_Hash']&&($p['previousHash']??null)===$hash&&($p['authorized']??null)===true&&($p['actorSecurity']??null)==='Write'&&is_string($p['beforeDigest']??null)&&preg_match('/^[a-f0-9]{64}$/D',$p['beforeDigest'])===1&&($p['policy']??null)===($graduate?\Merivale\Graduate\GradeCorrection::POLICY:(($p['synthetic']??null)===false?AdminCorrectionPolicy::REVISION:'NB-admin-UG-correction-v1'))&&($p['versionKey']??null)===$versionKey&&is_string($p['reason']??null)&&trim($p['reason'])!==''&&is_string($p['evidence']??null)&&trim($p['evidence'])!=='';
             foreach(['correction_ID','student_ID','CRN','course_ID','semester_ID','admin_ID','manual_Case','revision_No','previous_ID','receipt_ID','original_Grade','corrected_Grade','corrected_At','request_Key']as$k)$valid=$valid&&array_key_exists($k,$p)&&(string)($p[$k]??'')===(string)($r[$k]??'');
-            if($graduate){$valid=$valid&&\Merivale\Graduate\GradeCorrection::proof($pdo,$p,$r);}else{require_once dirname(__DIR__).'/graduate/FixtureScope.php';$isolated147=\Merivale\Graduate\FixtureScope::undergraduateCorrection147($pdo,$sid,$crn);if(($p['synthetic']??null)===false){$valid=$valid&&AdminCorrectionPolicy::proof($p,$db);}elseif(($p['synthetic']??null)!==true||!($db==='northbridge_ow_rebuild_2026_88'&&getenv('NORTHBRIDGE_CORRECTION_TEST_POLICIES')==='1'||$isolated147))$valid=false;}
+            if($graduate){$valid=$valid&&\Merivale\Graduate\GradeCorrection::proof($pdo,$p,$r);}else{require_once dirname(__DIR__).'/graduate/FixtureScope.php';$isolated147=\Merivale\Graduate\FixtureScope::undergraduateCorrection147($pdo,$sid,$crn);if(($p['synthetic']??null)===false){$valid=$valid&&AdminCorrectionPolicy::proof($p,$db);}elseif(($p['synthetic']??null)!==true||!($db==='merivale_ow_rebuild_2026_88'&&getenv('MERIVALE_CORRECTION_TEST_POLICIES')==='1'||$isolated147))$valid=false;}
             $date=DateTimeImmutable::createFromFormat('!Y-m-d H:i:s.u',$r['corrected_At'],new DateTimeZone('UTC'));$valid=$valid&&$date!==false&&$date->format('Y-m-d H:i:s.u')===$r['corrected_At']&&$date<=$now&&($lastDate===null||$date>=$lastDate);$lastDate=$date;
         }catch(JsonException|TypeError){$valid=false;}
         $valid=$valid&&(!$graduate||array_key_exists($r['original_Grade'],\Merivale\Graduate\ProjectPolicy::definition()['gradePoints'])&&array_key_exists($r['corrected_Grade'],\Merivale\Graduate\ProjectPolicy::definition()['gradePoints']));

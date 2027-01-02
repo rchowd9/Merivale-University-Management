@@ -1,6 +1,6 @@
 <?php
 declare(strict_types=1);
-namespace Northbridge\Graduate;
+namespace Merivale\Graduate;
 require_once __DIR__.'/Repository.php';
 require_once __DIR__.'/ProjectPolicy.php';
 require_once __DIR__.'/Registrar.php';
@@ -12,7 +12,7 @@ final class Progression  {
         $this->now=($now??new \DateTimeImmutable('now'))->setTimezone(new \DateTimeZone('America/New_York'));
     }
     private function empty(string $reason,array $facts=[]):array  {
-        return ['status'=>'review-required','reviewReasons'=>[$reason],'recordedFacts'=>$facts,'careerTotals'=>null,'degreeTotals'=>null,'audit'=>null,'standing'=>['status'=>'review-required','automaticDismissal'=>false,'automaticDrop'=>false],'progression'=>['status'=>'review-required'],'academicRequirementsComplete'=>false,'formalClearance'=>'review-required','graduationReady'=>false,'permissions'=>['admission'=>false,'registration'=>false,'grading'=>false,'assignment'=>false,'graduation'=>false],'mutations'=>[],'policyAuthority'=>'northbridge-project','policyRevision'=>ProjectPolicy::VERSION];
+        return ['status'=>'review-required','reviewReasons'=>[$reason],'recordedFacts'=>$facts,'careerTotals'=>null,'degreeTotals'=>null,'audit'=>null,'standing'=>['status'=>'review-required','automaticDismissal'=>false,'automaticDrop'=>false],'progression'=>['status'=>'review-required'],'academicRequirementsComplete'=>false,'formalClearance'=>'review-required','graduationReady'=>false,'permissions'=>['admission'=>false,'registration'=>false,'grading'=>false,'assignment'=>false,'graduation'=>false],'mutations'=>[],'policyAuthority'=>'merivale-project','policyRevision'=>ProjectPolicy::VERSION];
     }
     public function forStudent(int $student,int $term):array  {
         $facts=[];
@@ -88,7 +88,7 @@ final class Progression  {
                 $out['operationPermissions']=$context['operationPermissions'];
                 if($permit['approval']['synthetic']){$out['syntheticOperationalPreview']=true;$out['realProgressionEligible']=false;}
             }
-            if($this->pdo->query('SELECT DATABASE()')->fetchColumn()==='northbridge_ow_rebuild_2026_1401'&&$engineeringScope!==null){$out['syntheticOperationalPreview']=true;$out['academicActivationAllowed']=false;$out['realProgressionEligible']=false;$out['audit']['graduationReady']=false;}
+            if($this->pdo->query('SELECT DATABASE()')->fetchColumn()==='merivale_ow_rebuild_2026_1401'&&$engineeringScope!==null){$out['syntheticOperationalPreview']=true;$out['academicActivationAllowed']=false;$out['realProgressionEligible']=false;$out['audit']['graduationReady']=false;}
             $out['recordedFacts']=$facts;
             return$out;
         }
@@ -110,7 +110,7 @@ final class Progression  {
         return$this->calculate($c,false,$v['engineeringScope'],$v['doctoralAuthority']);
     }
     public function synthetic(array $c):array  {
-        if(getenv('NORTHBRIDGE_PROGRESSION_TEST_FIXTURES')!=='1'||$this->pdo->query('SELECT DATABASE()')->fetchColumn()!=='northbridge_ow_rebuild_2026_116'||!str_starts_with($c['programKey']??'','synthetic116:'))throw new \DomainException('Synthetic progression is restricted to the explicit isolated116 test gate.');
+        if(getenv('MERIVALE_PROGRESSION_TEST_FIXTURES')!=='1'||$this->pdo->query('SELECT DATABASE()')->fetchColumn()!=='merivale_ow_rebuild_2026_116'||!str_starts_with($c['programKey']??'','synthetic116:'))throw new \DomainException('Synthetic progression is restricted to the explicit isolated116 test gate.');
         try  {
             $r=$this->calculate($c,true);
             $r['syntheticPolicyExample']=true;
@@ -483,16 +483,16 @@ final class Progression  {
     {
         if(!in_array($degree,['Masters','PhD'],true))throw new \DomainException('Graduate transfer policy degree requires review.');
         $maximum=$degree==='Masters'?600:1800;
-        if(!array_key_exists('northbridgeDesignVersion',$requirements))return$maximum;
-        $version=$requirements['northbridgeDesignVersion'];
-        if(!is_string($version)||!preg_match('/^nb(?:135|136):[a-z0-9-]+:r[1-9][0-9]*$/D',$version))throw new \DomainException('Exact Northbridge graduate design version requires transfer-policy review.');
+        if(!array_key_exists('merivaleDesignVersion',$requirements))return$maximum;
+        $version=$requirements['merivaleDesignVersion'];
+        if(!is_string($version)||!preg_match('/^nb(?:135|136):[a-z0-9-]+:r[1-9][0-9]*$/D',$version))throw new \DomainException('Exact Merivale graduate design version requires transfer-policy review.');
         $credits=Policy::creditUnits($requirements['credits']??null);$resident=Policy::creditUnits($requirements['residentCredits']??null);
         if($credits<1||$resident<1||$resident>$credits)throw new \DomainException('Published graduate degree and residency credit margins require review.');
         return min($maximum,$credits-$resident);
     }
     private function approvalRegistry():array
     {
-        $path=realpath(getenv('NORTHBRIDGE_GRADUATE_PROGRESSION_APPROVAL_FILE')?:__DIR__.'/../../config/graduate-progression-approvals.json');
+        $path=realpath(getenv('MERIVALE_GRADUATE_PROGRESSION_APPROVAL_FILE')?:__DIR__.'/../../config/graduate-progression-approvals.json');
         if(!$path||!is_readable($path))throw new \DomainException('Progression approval registry requires review.');
         $raw=file_get_contents($path);static $registries=[];$registry=$registries[hash('sha256',$raw)]??=json_decode($raw,true,512,JSON_THROW_ON_ERROR);
         if(($registry['version']??null)!==1||!is_array($registry['contexts']??null)||!is_array($registry['activeContexts']??null)||(!empty($registry['contexts'])&&str_starts_with($path,realpath(__DIR__.'/../..').'/')))throw new \DomainException('Private reviewed progression registry requires review.');
@@ -519,7 +519,7 @@ final class Progression  {
         // New owner-approved first-entry receipts supply finality, never term completion or equivalency.
         require_once __DIR__.'/../final-grade-policy.php';require_once __DIR__.'/../student-grade-release.php';
         $releaseRows=\grade_release_rows($this->pdo,$c['studentId']);$releaseStates=\student_grade_releases($this->pdo,$c['studentId']);
-        foreach($releaseRows as$r){$e=json_decode($r['evidence_JSON'],true,512,JSON_THROW_ON_ERROR);if(($e['kind']??null)!=='northbridge-final-grade-entry')continue;
+        foreach($releaseRows as$r){$e=json_decode($r['evidence_JSON'],true,512,JSON_THROW_ON_ERROR);if(($e['kind']??null)!=='merivale-final-grade-entry')continue;
             $crn=(int)$r['CRN'];$h=$recordedHistory[$crn]??null;$t=$terms[(int)$r['semester_ID']]??null;$scope=$e['graduateCourses'][(string)$c['studentId']]??null;
             if(!$h||!$t||!is_array($scope)||!in_array($releaseStates[$crn]['state']??null,['released','corrected'],true))throw new \DomainException('Recorded final-grade receipt requires review.');
             $key=$scope['courseKey']??null;$def=$c['courses'][$key]??null;

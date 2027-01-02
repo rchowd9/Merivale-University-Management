@@ -1,6 +1,6 @@
 <?php
 declare(strict_types=1);
-namespace Northbridge\Academic;
+namespace Merivale\Academic;
 require_once __DIR__.'/rebuild-prerequisites.php';
 
 /** Registration planning reservations are never grades, credit, or prerequisite evidence. */

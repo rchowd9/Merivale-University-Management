@@ -22,7 +22,7 @@ final class AdminGradeManagement
         if(AdminCorrectionPolicy::enabled())return true;
         // Historical fixture authorization stays independently readable.
         $db=$this->pdo->query('SELECT DATABASE()')->fetchColumn();$q=$this->pdo->prepare("SELECT JSON_EXTRACT(profile_JSON,'$.gradeCorrectionFixture') FROM NB_AcademicStudent WHERE student_ID=?");$q->execute([$sid]);
-        return $db==='northbridge_ow_rebuild_2026_88'&&getenv('NORTHBRIDGE_CORRECTION_TEST_POLICIES')==='1'&&$q->fetchColumn()==='true';
+        return $db==='merivale_ow_rebuild_2026_88'&&getenv('MERIVALE_CORRECTION_TEST_POLICIES')==='1'&&$q->fetchColumn()==='true';
     }
     public static function year(float $credits):int{return $credits>=88?4:($credits>=57?3:($credits>=32?2:1));}
     public function preview(int $sid,int $crn):array

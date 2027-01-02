@@ -43,7 +43,7 @@ final class SectionManagement
     {
         if(section_cancelled($this->pdo,(int)$after['CRN']))throw new DomainException('This section has been cancelled. Its historical identity is preserved.');
         $p=require __DIR__.'/../config/registration-windows.php';$curated=false;
-        if($this->pdo->query('SELECT DATABASE()')->fetchColumn()==='northbridge_ow_rebuild_2026_147'){
+        if($this->pdo->query('SELECT DATABASE()')->fetchColumn()==='merivale_ow_rebuild_2026_147'){
             require_once __DIR__.'/graduate/OfferingAuthorization.php';$scope=\Merivale\Graduate\FixtureScope::integration147($this->pdo);
             $curated=is_array($scope)&&in_array((int)$after['CRN'],$scope['sectionCrns']??[],true);
             if($curated)$p=\Merivale\Graduate\OfferingAuthorization::calendar($this->pdo);
@@ -306,7 +306,7 @@ final class SectionManagement
         if(($course['course_Type']??null)!=='Undergraduate'||!is_array($definition))throw new DomainException('The course academic level or graduate catalog mapping requires review before section creation.');
         if(($definition['catalogVersion']??null)!=='2026-2027'||(int)$definition['credits']!==(int)$course['course_Credits'])throw new DomainException('The course catalog version or credits require review.');
         $j=json_decode($a['source_JSON'],true,512,JSON_THROW_ON_ERROR);$code=$definition['courseCode']??'';
-        if(!empty($j['northbridgeCreation'])||!empty($j['deploymentSmokeFixture'])||($j['sourceRelationship']??null)!=='same-course-offering'||!$a['official_CRN']||
+        if(!empty($j['merivaleCreation'])||!empty($j['deploymentSmokeFixture'])||($j['sourceRelationship']??null)!=='same-course-offering'||!$a['official_CRN']||
             (string)($j['officialCRN']??'')!==(string)$a['official_CRN']||(string)($j['sourceReferenceCRN']??'')!==(string)$a['official_CRN']||
             ($j['sourceCourseCode']??null)!==$code||($j['courseKey']??null)!==($definition['key']??null)||
             (string)($j['term']??'')!==$a['source_Term']||(string)($j['sourceTemplateTerm']??'')!==$a['source_Term']||(int)($j['termId']??0)!==(int)$s['semester_ID'])throw new DomainException('Only a reviewed same-course offering in this exact semester can authorize creation.');
@@ -360,7 +360,7 @@ final class SectionManagement
         $catalog = [];
         foreach ($this->pdo->query("SELECT c.course_ID,c.course_Name,c.course_Credits,c.dept_ID,d.dept_Name,
                    a.definition_JSON->>'$.labBearing' AS lab,
-                   a.definition_JSON->>'$.origin'='northbridge-created' AND
+                   a.definition_JSON->>'$.origin'='merivale-created' AND
                    JSON_TYPE(a.definition_JSON->'$.projectPublication')='OBJECT' AS project
             FROM Course c JOIN NB_AcademicCourse a USING(course_ID) JOIN Department d USING(dept_ID)
             WHERE c.course_Type='Undergraduate' AND a.definition_JSON->>'$.catalogVersion'='2026-2027'") as $row) {
@@ -444,7 +444,7 @@ final class SectionManagement
             throw new DomainException('Select a verified meeting pattern for this course and semester.');
         }
         $evidence = null;
-        if (($definition['origin'] ?? '') === 'northbridge-created' && $term === $timeline['next_semester']) {
+        if (($definition['origin'] ?? '') === 'merivale-created' && $term === $timeline['next_semester']) {
             $query = $this->pdo->prepare("SELECT r.actor_ID, r.payload_JSON FROM NB_CourseDraft d
                 JOIN NB_CourseDraftRevision r ON r.draft_ID=d.draft_ID AND r.revision=d.revision
                 WHERE d.published_Course_ID=? AND d.state='Published' AND d.base_Course_ID IS NULL AND r.action='Publish'");
@@ -533,11 +533,11 @@ final class SectionManagement
             if($context['savedSchedule']&&!$refreshSaved)throw new DomainException('This semester has a saved Master Schedule. Explicitly approve refreshing that snapshot or cancel creation.');
             $new=['CRN'=>$input['CRN'],'course_ID'=>$input['course_ID'],'section_No'=>$input['section_No'],'faculty_ID'=>$input['faculty_ID'],'time_Slot_ID'=>$template['section']['time_Slot_ID'],'room_ID'=>$input['room_ID'],'semester_ID'=>$input['semester_ID'],'available_Seats'=>$input['capacity']];
             $validation=$template;$validation['capacity']=$input['capacity'];$this->validateResources($new,$new,$validation);
-            $meta=json_decode($template['source']['source_JSON'],true,512,JSON_THROW_ON_ERROR);$meta['sourceRelationship']='northbridge-only-in-person-pattern';$meta['officialCRN']=null;$meta['sourceSectionLabel']='NB-'.$input['section_No'];$meta['capacity']=$input['capacity'];$meta['facultyId']=$input['faculty_ID'];$meta['roomId']=$input['room_ID'];$meta['deliveryGroup']=$input['section_No'];$meta['northbridgeCreation']=['adminId'=>$this->adminID,'createdAt'=>$this->now()->format(DATE_ATOM),'templateCRN'=>$input['template_CRN'],'evidenceSHA256'=>$context['approval']['evidenceSHA256'],'approvalBaseline'=>'_75/7ab2f5e'];
-            if($automaticResources){$meta['northbridgeCreation']['automaticResources']=!$useSelectedRoom;$meta['northbridgeCreation']['automaticSectionNumber']=true;}
+            $meta=json_decode($template['source']['source_JSON'],true,512,JSON_THROW_ON_ERROR);$meta['sourceRelationship']='merivale-only-in-person-pattern';$meta['officialCRN']=null;$meta['sourceSectionLabel']='NB-'.$input['section_No'];$meta['capacity']=$input['capacity'];$meta['facultyId']=$input['faculty_ID'];$meta['roomId']=$input['room_ID'];$meta['deliveryGroup']=$input['section_No'];$meta['merivaleCreation']=['adminId'=>$this->adminID,'createdAt'=>$this->now()->format(DATE_ATOM),'templateCRN'=>$input['template_CRN'],'evidenceSHA256'=>$context['approval']['evidenceSHA256'],'approvalBaseline'=>'_75/7ab2f5e'];
+            if($automaticResources){$meta['merivaleCreation']['automaticResources']=!$useSelectedRoom;$meta['merivaleCreation']['automaticSectionNumber']=true;}
             if (isset($context['meetingPatternReuse'])) {
                 $definition = $context['course']['definition'];
-                $meta['northbridgeCreation']['meetingPatternReuse'] = $context['meetingPatternReuse'] + [
+                $meta['merivaleCreation']['meetingPatternReuse'] = $context['meetingPatternReuse'] + [
                     'meetingSourceCourseCode'=>$meta['sourceCourseCode'],
                     'meetingSourceOfficialCRN'=>$meta['sourceReferenceCRN'],
                 ];
@@ -563,7 +563,7 @@ final class SectionManagement
             if ($appendToSavedSpring) {
                 require_once __DIR__.'/master-schedule-management.php';
                 $snapshot = (new MasterScheduleManagement($this->pdo, $this->adminID))->withCreatedUndergraduate(
-                    $saved, $new, $meta['northbridgeCreation'], $meetings
+                    $saved, $new, $meta['merivaleCreation'], $meetings
                 );
             } else {
                 $query = $this->pdo->prepare('SELECT semester_Name FROM Semester WHERE semester_ID=?');
@@ -600,7 +600,7 @@ final class SectionManagement
             $q=$this->pdo->prepare('SELECT CRN FROM Course_Section WHERE CRN=? OR (semester_ID=? AND course_ID=? AND section_No=?)');$q->execute([$p['CRN'],$p['semesterId'],$p['courseId'],$p['sectionNo']]);if($q->fetchColumn())throw new DomainException('The exact CRN or course/semester/section identity is already used.');
             $q=$this->pdo->prepare('SELECT 1 FROM Master_Schedule WHERE semester_ID=?');$q->execute([$p['semesterId']]);if($q->fetchColumn())throw new DomainException('A saved Master Schedule requires a separately reviewed coordinated publication; no snapshot was changed.');
             $new=$r['section'];$ctx=$r['pattern'];$ctx['term']=$p['semesterName'];$ctx['meetings']=$p['meetings'];$ctx['capacity']=$p['capacity'];$ctx['graduateOfferingPacket']=$packet;$ctx['graduateOfferingActor']=$this->adminID;$this->validateResources($new,$new,$ctx);
-            $receipt=bin2hex(random_bytes(16));$meta=['sourceRelationship'=>'northbridge-only-in-person-pattern','courseKey'=>$p['courseId'],'graduateCourseVersion'=>$p['courseKey'],'term'=>(string)intdiv($p['graduateTerm'],2).($p['graduateTerm']%2?'09':'02'),'termId'=>$p['semesterId'],'patternTemplateSourceTerm'=>$r['pattern']['source']['source_Term'],'graduateOfferingReceipt'=>$receipt,'graduateOfferingPacket'=>$packet,'qualifiedTeachingOnly'=>true,'officialCRN'=>null,'capacity'=>$p['capacity'],'northbridgeCreation'=>['adminId'=>$this->adminID,'approvedPatternCRN'=>$p['patternCRN'],'createdAt'=>$this->now()->format(DATE_ATOM)]];
+            $receipt=bin2hex(random_bytes(16));$meta=['sourceRelationship'=>'merivale-only-in-person-pattern','courseKey'=>$p['courseId'],'graduateCourseVersion'=>$p['courseKey'],'term'=>(string)intdiv($p['graduateTerm'],2).($p['graduateTerm']%2?'09':'02'),'termId'=>$p['semesterId'],'patternTemplateSourceTerm'=>$r['pattern']['source']['source_Term'],'graduateOfferingReceipt'=>$receipt,'graduateOfferingPacket'=>$packet,'qualifiedTeachingOnly'=>true,'officialCRN'=>null,'capacity'=>$p['capacity'],'merivaleCreation'=>['adminId'=>$this->adminID,'approvedPatternCRN'=>$p['patternCRN'],'createdAt'=>$this->now()->format(DATE_ATOM)]];
             $meta['meetings']=[];foreach($p['meetings']as$m){$entry=['startDate'=>$m['start_Date'],'endDate'=>$m['end_Date'],'beginTime'=>str_replace(':','',substr($m['start_Time'],0,5)),'endTime'=>str_replace(':','',substr($m['end_Time'],0,5))];foreach(['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday']as$day)$entry[strtolower($day)]=$m['day_Of_Week']===$day;$meta['meetings'][]=$entry;}
             $this->persistCreated($new,$meta,$meta['term'],$p['meetings'],null,$fault);
             $e=['packet'=>$p,'approvalHash'=>\Merivale\Graduate\Identity::hash($r['approval']),'approval'=>$r['approval'],'qualificationHash'=>$p['qualificationHash'],'qualification'=>$r['qualification'],'version'=>$r['version'],'permissions'=>\Merivale\Graduate\OfferingAuthorization::PERMISSIONS];

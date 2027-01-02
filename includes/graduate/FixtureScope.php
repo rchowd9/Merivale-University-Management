@@ -10,8 +10,8 @@ final class FixtureScope
     public static function engineering(\PDO $pdo):?array
     {
         $db=(string)$pdo->query('SELECT DATABASE()')->fetchColumn();
-        if(getenv('APP_ENV')!=='test'||getenv('NORTHBRIDGE_GRADUATE_TEST_POLICIES')!=='1'||!preg_match('/^northbridge_[a-z0-9_]+_test_[a-z0-9_]+$/D',$db))return null;
-        $file=realpath(getenv('NORTHBRIDGE_ENGINEERING_TEST_SCOPE')?:'');$pin=getenv('NORTHBRIDGE_ENGINEERING_TEST_SCOPE_SHA256');$root=realpath(__DIR__.'/../..');
+        if(getenv('APP_ENV')!=='test'||getenv('MERIVALE_GRADUATE_TEST_POLICIES')!=='1'||!preg_match('/^merivale_[a-z0-9_]+_test_[a-z0-9_]+$/D',$db))return null;
+        $file=realpath(getenv('MERIVALE_ENGINEERING_TEST_SCOPE')?:'');$pin=getenv('MERIVALE_ENGINEERING_TEST_SCOPE_SHA256');$root=realpath(__DIR__.'/../..');
         if(!$file||str_starts_with($file,$root.'/')||!is_string($pin)||!preg_match('/^[a-f0-9]{64}$/D',$pin))return null;
         $raw=file_get_contents($file);if(!hash_equals($pin,hash('sha256',$raw)))return null;$scope=json_decode($raw,true,512,JSON_THROW_ON_ERROR);
         return ($scope['version']??null)===1&&($scope['database']??null)===$db&&($scope['scope']??null)==='disposable-synthetic-only'&&($scope['reviewed']??null)===true?$scope:null;
@@ -26,16 +26,16 @@ final class FixtureScope
     /** One explicitly pinned integrated demonstration; never an original-person approval. */
     public static function integration147(\PDO $pdo): ?array
     {
-        if ($pdo->query('SELECT DATABASE()')->fetchColumn() !== 'northbridge_ow_rebuild_2026_147'
-            || getenv('NORTHBRIDGE_INTEGRATED_147_FIXTURES') !== '1'
-            || getenv('NORTHBRIDGE_GRADUATE_TEST_POLICIES') !== '1') return null;
-        $file = realpath(getenv('NORTHBRIDGE_INTEGRATED_147_SCOPE') ?: '');
-        $pin = getenv('NORTHBRIDGE_INTEGRATED_147_SCOPE_SHA256');
+        if ($pdo->query('SELECT DATABASE()')->fetchColumn() !== 'merivale_ow_rebuild_2026_147'
+            || getenv('MERIVALE_INTEGRATED_147_FIXTURES') !== '1'
+            || getenv('MERIVALE_GRADUATE_TEST_POLICIES') !== '1') return null;
+        $file = realpath(getenv('MERIVALE_INTEGRATED_147_SCOPE') ?: '');
+        $pin = getenv('MERIVALE_INTEGRATED_147_SCOPE_SHA256');
         if (!$file || !is_file($file) || !is_readable($file) || str_starts_with($file, realpath(__DIR__.'/../..').'/') || !is_string($pin) || !preg_match('/^[a-f0-9]{64}$/D',$pin)
             || !hash_equals($pin, hash_file('sha256', $file))) return null;
         $raw=file_get_contents($file);$actual=hash('sha256',$raw);if(!hash_equals($pin,$actual))return null;
         static $reviewed=[];$p=$reviewed[$actual]??=json_decode($raw,true,512,JSON_THROW_ON_ERROR);
-        return ($p['version'] ?? null) === 1 && ($p['database'] ?? null) === 'northbridge_ow_rebuild_2026_147'
+        return ($p['version'] ?? null) === 1 && ($p['database'] ?? null) === 'merivale_ow_rebuild_2026_147'
             && ($p['scope'] ?? null) === 'disposable-synthetic-only' ? $p : null;
     }
     public static function student147(\PDO $pdo, int $sid, array $program): bool
@@ -51,8 +51,8 @@ final class FixtureScope
         $receiptRow=$pdo->prepare('SELECT * FROM NB_GraduateProvisioningReceipt WHERE student_ID=?');$receiptRow->execute([$sid]);$originalReceipt=$receiptRow->fetch(\PDO::FETCH_ASSOC);
         $reviewedEmail=is_array($emailPin)&&($emailPin['email']??null)===$r['user_Email']
             &&$originalReceipt&&($emailPin['provisioningReceiptHash']??null)===Identity::hash($originalReceipt)
-            &&filter_var($r['user_Email'],FILTER_VALIDATE_EMAIL)&&preg_match('/^[^@]+@northbridge\.edu$/iD',$r['user_Email']);
-        if (!preg_match('/^(?:grad147-[a-z0-9-]+@example\.invalid|synthetic147[a-z0-9]+@northbridge\.edu)$/D', $r['user_Email'])&&!$reviewedEmail) return false;
+            &&filter_var($r['user_Email'],FILTER_VALIDATE_EMAIL)&&preg_match('/^[^@]+@merivale\.edu$/iD',$r['user_Email']);
+        if (!preg_match('/^(?:grad147-[a-z0-9-]+@example\.invalid|synthetic147[a-z0-9]+@merivale\.edu)$/D', $r['user_Email'])&&!$reviewedEmail) return false;
         $profile=json_decode($r['profile_JSON'],true,512,JSON_THROW_ON_ERROR);
         $receipt=json_decode($r['evidence_JSON'],true,512,JSON_THROW_ON_ERROR);
         $admission=$p['allowedAdmissions'][$r['request_Hash']]??null;
@@ -99,24 +99,24 @@ final class FixtureScope
     }
     private static function candidate(\PDO $pdo):?string
     {
-        return match($pdo->query('SELECT DATABASE()')->fetchColumn()){'northbridge_ow_rebuild_2026_122'=>'122','northbridge_ow_rebuild_2026_124'=>'124','northbridge_ow_rebuild_2026_125'=>'125','northbridge_ow_rebuild_2026_130'=>'130','northbridge_ow_rebuild_2026_131'=>'131','northbridge_ow_rebuild_2026_133'=>'133','northbridge_ow_rebuild_2026_134'=>'134','northbridge_ow_rebuild_2026_135'=>'135','northbridge_ow_rebuild_2026_136'=>'136','northbridge_ow_rebuild_2026_1381'=>'1381',default=>null};
+        return match($pdo->query('SELECT DATABASE()')->fetchColumn()){'merivale_ow_rebuild_2026_122'=>'122','merivale_ow_rebuild_2026_124'=>'124','merivale_ow_rebuild_2026_125'=>'125','merivale_ow_rebuild_2026_130'=>'130','merivale_ow_rebuild_2026_131'=>'131','merivale_ow_rebuild_2026_133'=>'133','merivale_ow_rebuild_2026_134'=>'134','merivale_ow_rebuild_2026_135'=>'135','merivale_ow_rebuild_2026_136'=>'136','merivale_ow_rebuild_2026_1381'=>'1381',default=>null};
     }
     /** Actual published metadata, synthetic person only; no original-student or operational authority. */
     public static function binding139(\PDO $pdo,int $sid,array $program):bool
     {
-        if($pdo->query('SELECT DATABASE()')->fetchColumn()!=='northbridge_ow_rebuild_2026_1391'||getenv('NORTHBRIDGE_GRADUATE_1391_FIXTURES')!=='1'||getenv('NORTHBRIDGE_GRADUATE_TEST_POLICIES')!=='1')return false;
-        $path=realpath(getenv('NORTHBRIDGE_GRADUATE_1391_SCOPE')?:'');$root=realpath(__DIR__.'/../..');
-        if(!$path||str_starts_with($path,$root.'/')||!is_readable($path)||hash_file('sha256',$path)!==getenv('NORTHBRIDGE_GRADUATE_1391_SCOPE_SHA256'))return false;
+        if($pdo->query('SELECT DATABASE()')->fetchColumn()!=='merivale_ow_rebuild_2026_1391'||getenv('MERIVALE_GRADUATE_1391_FIXTURES')!=='1'||getenv('MERIVALE_GRADUATE_TEST_POLICIES')!=='1')return false;
+        $path=realpath(getenv('MERIVALE_GRADUATE_1391_SCOPE')?:'');$root=realpath(__DIR__.'/../..');
+        if(!$path||str_starts_with($path,$root.'/')||!is_readable($path)||hash_file('sha256',$path)!==getenv('MERIVALE_GRADUATE_1391_SCOPE_SHA256'))return false;
         $p=json_decode(file_get_contents($path),true,512,JSON_THROW_ON_ERROR);$a=$p['bindingStudents'][(string)$sid]??null;
-        if(($p['database']??null)!=='northbridge_ow_rebuild_2026_1391'||($p['scope']??null)!=='disposable-synthetic-only'||!is_array($a)||($a['programKey']??null)!==$program['program_Key']||($a['programVersionHash']??null)!==Identity::hash($program))return false;
+        if(($p['database']??null)!=='merivale_ow_rebuild_2026_1391'||($p['scope']??null)!=='disposable-synthetic-only'||!is_array($a)||($a['programKey']??null)!==$program['program_Key']||($a['programVersionHash']??null)!==Identity::hash($program))return false;
         $q=$pdo->prepare("SELECT l.user_Email,a.profile_JSON FROM Login l JOIN NB_AcademicStudent a ON a.student_ID=l.user_ID WHERE l.user_ID=? AND l.user_Type='Student'");$q->execute([$sid]);$row=$q->fetch(\PDO::FETCH_ASSOC);if(!$row||!preg_match('/^grad1391-[a-z0-9-]+@example\.invalid$/D',$row['user_Email']))return false;$profile=json_decode($row['profile_JSON'],true,512,JSON_THROW_ON_ERROR);
         return ($profile['disposableAcceptance1391']??null)===true&&($profile['studentId']??null)===$sid;
     }
     private static function scope140(\PDO $pdo):?array
     {
-        if($pdo->query('SELECT DATABASE()')->fetchColumn()!=='northbridge_ow_rebuild_2026_1401'||getenv('NORTHBRIDGE_GRADUATE_1401_FIXTURES')!=='1'||getenv('NORTHBRIDGE_GRADUATE_TEST_POLICIES')!=='1')return null;
-        $path=realpath(getenv('NORTHBRIDGE_GRADUATE_1401_SCOPE')?:'');$root=realpath(__DIR__.'/../..');if(!$path||str_starts_with($path,$root.'/')||!is_readable($path)||hash_file('sha256',$path)!==getenv('NORTHBRIDGE_GRADUATE_1401_SCOPE_SHA256'))return null;
-        $p=json_decode(file_get_contents($path),true,512,JSON_THROW_ON_ERROR);return ($p['version']??null)===1&&($p['database']??null)==='northbridge_ow_rebuild_2026_1401'&&($p['scope']??null)==='disposable-synthetic-only'?$p:null;
+        if($pdo->query('SELECT DATABASE()')->fetchColumn()!=='merivale_ow_rebuild_2026_1401'||getenv('MERIVALE_GRADUATE_1401_FIXTURES')!=='1'||getenv('MERIVALE_GRADUATE_TEST_POLICIES')!=='1')return null;
+        $path=realpath(getenv('MERIVALE_GRADUATE_1401_SCOPE')?:'');$root=realpath(__DIR__.'/../..');if(!$path||str_starts_with($path,$root.'/')||!is_readable($path)||hash_file('sha256',$path)!==getenv('MERIVALE_GRADUATE_1401_SCOPE_SHA256'))return null;
+        $p=json_decode(file_get_contents($path),true,512,JSON_THROW_ON_ERROR);return ($p['version']??null)===1&&($p['database']??null)==='merivale_ow_rebuild_2026_1401'&&($p['scope']??null)==='disposable-synthetic-only'?$p:null;
     }
     public static function admission140Packet(\PDO $pdo,array $packet):?array
     {
@@ -125,7 +125,7 @@ final class FixtureScope
             foreach(['personHash','programKey','term','employment']as$k)if(($a[$k]??null)!==($packet[$k]??null))return null;
             return$a+['allocator'=>'normal-atomic-allocator','profileMarker'=>'disposableEngineering'];
         }
-        if ($pdo->query('SELECT DATABASE()')->fetchColumn()==='northbridge_ow_rebuild_2026_147') {
+        if ($pdo->query('SELECT DATABASE()')->fetchColumn()==='merivale_ow_rebuild_2026_147') {
             $scope=self::integration147($pdo);$a=$scope['allowedAdmissions'][Identity::hash($packet)]??null;
             if(!is_array($a)||($a['reviewed']??null)!==true||($a['scope']??null)!=='disposable-engineering-only'
                 ||($packet['admissionAuthorization']['synthetic']??null)!==true)return null;
@@ -140,7 +140,7 @@ final class FixtureScope
     public static function admission140(\PDO $pdo,array $packet,array $person,array $program):?array
     {
         $scope=self::engineering($pdo);if($scope){$a=self::admission140Packet($pdo,$packet);return $a&&preg_match('/^Synthetic[0-9]+$/D',$person['first_name']??'')&&($packet['personHash']??null)===Identity::hash($person)&&($a['programVersionHash']??null)===Identity::hash($program)?$a:null;}
-        if ($pdo->query('SELECT DATABASE()')->fetchColumn()==='northbridge_ow_rebuild_2026_147') {
+        if ($pdo->query('SELECT DATABASE()')->fetchColumn()==='merivale_ow_rebuild_2026_147') {
             $a=self::admission140Packet($pdo,$packet);
             return $a&&($person['first_name']??null)==='Synthetic147'&&($packet['personHash']??null)===Identity::hash($person)
                 &&($packet['programKey']??null)===$program['program_Key']&&($a['programVersionHash']??null)===Identity::hash($program)?$a:null;
@@ -150,7 +150,7 @@ final class FixtureScope
     public static function student140(\PDO $pdo,int $sid,array $program):bool
     {
         $s=self::scope140($pdo);if(!$s)return false;
-        $q=$pdo->prepare("SELECT r.request_Hash,r.evidence_JSON,a.profile_JSON,l.user_Email,u.first_Name FROM NB_GraduateProvisioningReceipt r JOIN NB_AcademicStudent a ON a.student_ID=r.student_ID JOIN Login l ON l.user_ID=r.student_ID JOIN User u ON u.user_ID=r.student_ID WHERE r.student_ID=? AND u.user_Type='Student' AND l.user_Type='Student'");$q->execute([$sid]);$row=$q->fetch(\PDO::FETCH_ASSOC);if(!$row||$row['first_Name']!=='Synthetic1401'||!preg_match('/^synthetic1401[a-z0-9]+@northbridge\.edu$/D',$row['user_Email']))return false;$a=$s['allowedAdmissions'][$row['request_Hash']]??null;$p=json_decode($row['profile_JSON'],true,512,JSON_THROW_ON_ERROR);$e=json_decode($row['evidence_JSON'],true,512,JSON_THROW_ON_ERROR);
+        $q=$pdo->prepare("SELECT r.request_Hash,r.evidence_JSON,a.profile_JSON,l.user_Email,u.first_Name FROM NB_GraduateProvisioningReceipt r JOIN NB_AcademicStudent a ON a.student_ID=r.student_ID JOIN Login l ON l.user_ID=r.student_ID JOIN User u ON u.user_ID=r.student_ID WHERE r.student_ID=? AND u.user_Type='Student' AND l.user_Type='Student'");$q->execute([$sid]);$row=$q->fetch(\PDO::FETCH_ASSOC);if(!$row||$row['first_Name']!=='Synthetic1401'||!preg_match('/^synthetic1401[a-z0-9]+@merivale\.edu$/D',$row['user_Email']))return false;$a=$s['allowedAdmissions'][$row['request_Hash']]??null;$p=json_decode($row['profile_JSON'],true,512,JSON_THROW_ON_ERROR);$e=json_decode($row['evidence_JSON'],true,512,JSON_THROW_ON_ERROR);
         return is_array($a)&&($a['programKey']??null)===$program['program_Key']&&($a['programVersionHash']??null)===Identity::hash($program)&&($p['studentId']??null)===$sid&&($p['disposableAcceptance1401']??null)===true&&($p['graduate']['approvalKey']??null)===$row['request_Hash']&&($e['profileHash']??null)===Identity::hash($p)&&($e['personHash']??null)===$a['personHash'];
     }
     public static function journey140(\PDO $pdo,int $sid,array $program):?array
@@ -160,11 +160,11 @@ final class FixtureScope
     }
     public static function packet(\PDO $pdo):?array
     {
-        $n=self::candidate($pdo);if($n===null||getenv('NORTHBRIDGE_GRADUATE_'.$n.'_FIXTURES')!=='1'||getenv('NORTHBRIDGE_GRADUATE_TEST_POLICIES')!=='1')return null;
-        $path=realpath(getenv('NORTHBRIDGE_GRADUATE_'.$n.'_SCOPE')?:'');$root=realpath(__DIR__.'/../..');
-        if(!$path||!is_readable($path)||str_starts_with($path,$root.'/')||hash_file('sha256',$path)!==getenv('NORTHBRIDGE_GRADUATE_'.$n.'_SCOPE_SHA256'))return null;
+        $n=self::candidate($pdo);if($n===null||getenv('MERIVALE_GRADUATE_'.$n.'_FIXTURES')!=='1'||getenv('MERIVALE_GRADUATE_TEST_POLICIES')!=='1')return null;
+        $path=realpath(getenv('MERIVALE_GRADUATE_'.$n.'_SCOPE')?:'');$root=realpath(__DIR__.'/../..');
+        if(!$path||!is_readable($path)||str_starts_with($path,$root.'/')||hash_file('sha256',$path)!==getenv('MERIVALE_GRADUATE_'.$n.'_SCOPE_SHA256'))return null;
         $p=json_decode(file_get_contents($path),true,512,JSON_THROW_ON_ERROR);
-        return ($p['version']??null)===1&&($p['database']??null)==='northbridge_ow_rebuild_2026_'.$n&&($p['scope']??null)==='disposable-synthetic-only'&&is_array($p['students']??null)&&is_array($p['sources']??null)?$p:null;
+        return ($p['version']??null)===1&&($p['database']??null)==='merivale_ow_rebuild_2026_'.$n&&($p['scope']??null)==='disposable-synthetic-only'&&is_array($p['students']??null)&&is_array($p['sources']??null)?$p:null;
     }
     public static function source(\PDO $pdo,string $source):bool
     {
@@ -174,7 +174,7 @@ final class FixtureScope
     {
         $p=self::packet($pdo);$n=self::candidate($pdo);if(!$p||($p['students'][(string)$sid]??null)!==$program['program_Key']||!str_starts_with($program['program_Key'],'synthetic'.$n.':')||!self::source($pdo,$program['source_ID']))return false;
         $q=$pdo->prepare("SELECT l.user_Email,a.profile_JSON FROM Login l JOIN NB_AcademicStudent a ON a.student_ID=l.user_ID WHERE l.user_ID=? AND l.user_Type='Student'");$q->execute([$sid]);$r=$q->fetch();
-        if(!$r||!(preg_match('/^grad'.$n.'-[a-z0-9-]+@example\.invalid$/D',$r['user_Email'])||in_array($n,['135','136'],true)&&preg_match('/^synthetic'.$n.'[a-z0-9]+@northbridge\.edu$/D',$r['user_Email'])))return false;
+        if(!$r||!(preg_match('/^grad'.$n.'-[a-z0-9-]+@example\.invalid$/D',$r['user_Email'])||in_array($n,['135','136'],true)&&preg_match('/^synthetic'.$n.'[a-z0-9]+@merivale\.edu$/D',$r['user_Email'])))return false;
         $profile=json_decode($r['profile_JSON'],true,512,JSON_THROW_ON_ERROR);
         return ($profile['disposableAcceptance'.$n]??null)===true&&($profile['studentId']??null)===$sid;
     }
@@ -193,7 +193,7 @@ final class FixtureScope
     /** Metadata remains nonactivating. Only a pinned tagged student journey can exercise it. */
     public static function journey135(\PDO $pdo,int $sid,array $program):?array
     {
-        if($pdo->query('SELECT DATABASE()')->fetchColumn()==='northbridge_ow_rebuild_2026_1401')return self::journey140($pdo,$sid,$program);
+        if($pdo->query('SELECT DATABASE()')->fetchColumn()==='merivale_ow_rebuild_2026_1401')return self::journey140($pdo,$sid,$program);
         if(!in_array(self::candidate($pdo),['135','136'],true)||!self::student($pdo,$sid,$program))return null;$p=self::packet($pdo);$j=$p['journeys'][(string)$sid]??null;
         return is_array($j)&&($j['reviewed']??null)===true&&($j['academicActivationAllowed']??null)===false&&($j['scope']??null)==='disposable-engineering-only'
             &&($j['programKey']??null)===$program['program_Key']&&($j['programVersionHash']??null)===Identity::hash(array_diff_key($program,array_flip(['authority','source_Status','source_URL','edition'])))?$j:null;
@@ -202,12 +202,12 @@ final class FixtureScope
     {
         $engineering=self::engineering($pdo);$entry=$engineering['students'][(string)$sid]??null;if(is_array($entry)){$q=$pdo->prepare('SELECT * FROM NB_GraduateProgramVersion WHERE program_Key=?');$q->execute([$entry['programKey']??'']);$p=$q->fetch(\PDO::FETCH_ASSOC);$j=$engineering['journeys'][(string)$sid]??null;return$p&&self::engineeringStudent($pdo,$sid,$p)&&is_array($j)&&($j['reviewed']??null)===true&&($j['scope']??null)==='disposable-engineering-only'?$j:null;}
 
-        if($pdo->query('SELECT DATABASE()')->fetchColumn()==='northbridge_ow_rebuild_2026_147'){
+        if($pdo->query('SELECT DATABASE()')->fetchColumn()==='merivale_ow_rebuild_2026_147'){
             $p=self::integration147($pdo);$key=$p['students'][(string)$sid]['programKey']??null;
             if(!is_string($key))return null;$q=$pdo->prepare('SELECT * FROM NB_GraduateProgramVersion WHERE program_Key=?');$q->execute([$key]);$v=$q->fetch(\PDO::FETCH_ASSOC);$j=$p['journeys'][(string)$sid]??null;
             return$v&&self::student147($pdo,$sid,$v)&&is_array($j)&&($j['reviewed']??null)===true&&($j['scope']??null)==='disposable-engineering-only'?$j:null;
         }
-        $n=self::candidate($pdo);if($pdo->query('SELECT DATABASE()')->fetchColumn()==='northbridge_ow_rebuild_2026_1401'){$p=self::scope140($pdo);$key=$p['journeys'][(string)$sid]['programKey']??null;if(!is_string($key))return null;$q=$pdo->prepare('SELECT * FROM NB_GraduateProgramVersion WHERE program_Key=?');$q->execute([$key]);$v=$q->fetch(\PDO::FETCH_ASSOC);return$v?self::journey140($pdo,$sid,$v):null;}if(!in_array($n,['135','136'],true))return null;$p=self::packet($pdo);$key=$p['students'][(string)$sid]??null;if(!is_string($key))return null;
+        $n=self::candidate($pdo);if($pdo->query('SELECT DATABASE()')->fetchColumn()==='merivale_ow_rebuild_2026_1401'){$p=self::scope140($pdo);$key=$p['journeys'][(string)$sid]['programKey']??null;if(!is_string($key))return null;$q=$pdo->prepare('SELECT * FROM NB_GraduateProgramVersion WHERE program_Key=?');$q->execute([$key]);$v=$q->fetch(\PDO::FETCH_ASSOC);return$v?self::journey140($pdo,$sid,$v):null;}if(!in_array($n,['135','136'],true))return null;$p=self::packet($pdo);$key=$p['students'][(string)$sid]??null;if(!is_string($key))return null;
         $q=$pdo->prepare('SELECT * FROM NB_GraduateProgramVersion WHERE program_Key=?');$q->execute([$key]);$v=$q->fetch(\PDO::FETCH_ASSOC);return$v?self::journey135($pdo,$sid,$v):null;
     }
     /** Only tagged acceptance identities can use a simulated academic clock/calendar. */

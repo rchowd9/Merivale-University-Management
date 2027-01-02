@@ -1,6 +1,6 @@
 <?php
 declare(strict_types=1);
-namespace Northbridge\Graduate;
+namespace Merivale\Graduate;
 require_once __DIR__.'/GraduateDisposition.php';require_once __DIR__.'/BindingAuthorization.php';
 
 /** Pure operator-scope planner. Request fields never create approval or execute a binding. */
@@ -30,7 +30,7 @@ final class OriginalTransition
         if(isset($request['dispositionReview'])&&!is_array($request['dispositionReview']))throw new \DomainException('Exact original disposition review required.');
         $disposition=GraduateDisposition::classify($original,$request['dispositionReview']??null,$scope,$now);
         $blockers=[];$target=null;$key=$request['targetProgramKey']??null;$term=$request['effectiveTerm']??null;$database=$scope['targetDatabase']??null;
-        if(!is_string($database)||preg_match('/^northbridge_ow_rebuild_2026_[1-9][0-9]*$/D',$database)!==1||($scope['isolatedTargetReviewed']??null)!==true||($scope['protectedTarget']??null)!==false)$blockers[]='An exact independently reviewed isolated target database is required.';
+        if(!is_string($database)||preg_match('/^merivale_ow_rebuild_2026_[1-9][0-9]*$/D',$database)!==1||($scope['isolatedTargetReviewed']??null)!==true||($scope['protectedTarget']??null)!==false)$blockers[]='An exact independently reviewed isolated target database is required.';
         if(($request['targetDatabase']??null)!==$database)$blockers[]='Request and reviewed database target must match.';
         if($key!==null&&(!is_string($key)||trim($key)===''))throw new \DomainException('Select an exact published graduate program version.');
         if($key!==null)$target=$scope['programs'][$key]??null;

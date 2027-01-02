@@ -1,6 +1,6 @@
 <?php
 declare(strict_types=1);
-namespace Northbridge\Graduate;
+namespace Merivale\Graduate;
 require_once __DIR__.'/Identity.php';
 /** Person/version binding authority only; never an admission or academic-operation permit. */
 final class BindingAuthorization
@@ -17,7 +17,7 @@ final class BindingAuthorization
         foreach(['ownerDecisionId','operatorApprovalId','ownerName','operatorName']as$k)if(!is_string($a[$k]??null)||trim($a[$k])==='')throw new \DomainException('Separate owner and operator evidence is required.');
         $at=is_string($a['approvedAt']??null)?strtotime($a['approvedAt']):false;$expires=is_string($a['expiresAt']??null)?strtotime($a['expiresAt']):false;
         if($at===false||$expires===false||$at>$now->getTimestamp()||$expires<=$now->getTimestamp()||$expires<=$at)throw new \DomainException('The binding execution authority is expired or not yet valid.');
-        if($a['synthetic']&&(($scope['syntheticEngineering']??null)!==true||($scope['targetDatabase']??null)!=='northbridge_ow_rebuild_2026_1391'))throw new \DomainException('Synthetic binding approval is restricted to the exact disposable target.');
+        if($a['synthetic']&&(($scope['syntheticEngineering']??null)!==true||($scope['targetDatabase']??null)!=='merivale_ow_rebuild_2026_1391'))throw new \DomainException('Synthetic binding approval is restricted to the exact disposable target.');
     }
     public static function artifacts(array $a):void
     {

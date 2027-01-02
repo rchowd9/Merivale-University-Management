@@ -8,11 +8,11 @@ final class IsolatedPilot
     public const SOURCE='synthetic117:fa-ms:source';
     public static function gate(\PDO $pdo):?array
     {
-        if(getenv('NORTHBRIDGE_FA117_TEST_FIXTURES')!=='1'||$pdo->query('SELECT DATABASE()')->fetchColumn()!=='northbridge_ow_rebuild_2026_117')return null;
-        $path=realpath(getenv('NORTHBRIDGE_FA117_TEST_GATE')?:'');
+        if(getenv('MERIVALE_FA117_TEST_FIXTURES')!=='1'||$pdo->query('SELECT DATABASE()')->fetchColumn()!=='merivale_ow_rebuild_2026_117')return null;
+        $path=realpath(getenv('MERIVALE_FA117_TEST_GATE')?:'');
         if(!$path||!is_readable($path)||str_starts_with($path,realpath(__DIR__.'/../..').'/'))return null;
         $g=json_decode(file_get_contents($path),true,512,JSON_THROW_ON_ERROR);
-        return ($g['version']??null)===1&&($g['enabled']??null)===true&&($g['database']??null)==='northbridge_ow_rebuild_2026_117'&&($g['program']??null)===self::PROGRAM&&($g['source']??null)===self::SOURCE?$g:null;
+        return ($g['version']??null)===1&&($g['enabled']??null)===true&&($g['database']??null)==='merivale_ow_rebuild_2026_117'&&($g['program']??null)===self::PROGRAM&&($g['source']??null)===self::SOURCE?$g:null;
     }
     public static function allows(\PDO $pdo,string $source):bool{return $source===self::SOURCE&&self::gate($pdo)!==null;}
     public static function allowsPacket(\PDO $pdo,array $p):bool
@@ -26,7 +26,7 @@ final class IsolatedPilot
     }
     public static function studentGate(\PDO $pdo,int $student):?array
     {
-        if(in_array($pdo->query('SELECT DATABASE()')->fetchColumn(),['northbridge_ow_rebuild_2026_135','northbridge_ow_rebuild_2026_136','northbridge_ow_rebuild_2026_1401','northbridge_ow_rebuild_2026_147'],true)){
+        if(in_array($pdo->query('SELECT DATABASE()')->fetchColumn(),['merivale_ow_rebuild_2026_135','merivale_ow_rebuild_2026_136','merivale_ow_rebuild_2026_1401','merivale_ow_rebuild_2026_147'],true)){
             require_once __DIR__.'/FixtureScope.php';return FixtureScope::studentJourney135($pdo,$student);
         }
         $g=self::gate($pdo);if(!$g)return null;

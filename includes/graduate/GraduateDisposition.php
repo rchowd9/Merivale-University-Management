@@ -1,6 +1,6 @@
 <?php
 declare(strict_types=1);
-namespace Northbridge\Graduate;
+namespace Merivale\Graduate;
 require_once __DIR__.'/BindingAuthorization.php';
 require_once __DIR__.'/Identity.php';
 require_once __DIR__.'/Evidence.php';
@@ -38,7 +38,7 @@ final class GraduateDisposition
     {
         $key=$d['programKey']??null;$t=is_string($key)?($scope['programs'][$key]??null):null;
         if(!is_array($t)||!is_array($t['programVersion']??null)||($t['programVersion']['program_Key']??null)!==$key
-            ||($t['programVersion']['degree_Level']??null)!==$degree||!(($t['programVersion']['review_Status']??null)==='verified'||($scope['syntheticEngineering']??null)===true&&((($scope['targetDatabase']??null)==='northbridge_ow_rebuild_2026_134'&&str_starts_with($key,'synthetic134:'))||(($scope['targetDatabase']??null)==='northbridge_ow_rebuild_2026_1381'&&str_starts_with($key,'synthetic1381:')))&&($t['programVersion']['review_Status']??null)==='synthetic')
+            ||($t['programVersion']['degree_Level']??null)!==$degree||!(($t['programVersion']['review_Status']??null)==='verified'||($scope['syntheticEngineering']??null)===true&&((($scope['targetDatabase']??null)==='merivale_ow_rebuild_2026_134'&&str_starts_with($key,'synthetic134:'))||(($scope['targetDatabase']??null)==='merivale_ow_rebuild_2026_1381'&&str_starts_with($key,'synthetic1381:')))&&($t['programVersion']['review_Status']??null)==='synthetic')
             ||($t['sourceReviewed']??null)!==true||($t['academicRulesReviewed']??null)!==true)return null;
         foreach(['identityMappingHash','programCourseHash','policyHash']as$f)if(!self::hash($t[$f]??null)||($d[$f]??null)!==$t[$f])return null;
         if(($d['programVersionHash']??null)!==Identity::hash($t['programVersion']))return null;

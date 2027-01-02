@@ -15,8 +15,8 @@ final class AdminAccountUnlock
     }
     private function scope(): array
     {
-        $path=realpath(runtime_value('NORTHBRIDGE_ACCOUNT_UNLOCK_SCOPE','')?:'');
-        $pin=runtime_value('NORTHBRIDGE_ACCOUNT_UNLOCK_SCOPE_SHA256','');
+        $path=realpath(runtime_value('MERIVALE_ACCOUNT_UNLOCK_SCOPE','')?:'');
+        $pin=runtime_value('MERIVALE_ACCOUNT_UNLOCK_SCOPE_SHA256','');
         $root=realpath(__DIR__.'/../..');
         if(!$path||!is_file($path)||str_starts_with($path,$root.'/')||(fileperms($path)&0077)||!preg_match('/^[a-f0-9]{64}$/D',$pin))return [];
         $raw=file_get_contents($path);if(!hash_equals($pin,hash('sha256',$raw)))return [];

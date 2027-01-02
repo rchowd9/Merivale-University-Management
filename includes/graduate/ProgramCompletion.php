@@ -1,6 +1,6 @@
 <?php
 declare(strict_types=1);
-namespace Northbridge\Graduate;
+namespace Merivale\Graduate;
 require_once __DIR__.'/Identity.php';
 require_once __DIR__.'/CourseVersion.php';
 require_once __DIR__.'/Catalog.php';
@@ -34,7 +34,7 @@ final class ProgramCompletion
         foreach($pins as$p){if(!is_array($p))throw new \DomainException('Exact physical course pin required.');$id=$p['courseId']??null;if(!is_string($id)||isset($seen[$id])||!isset($snapshot['courses'][$id])||($p['hash']??null)!==Identity::hash($snapshot['courses'][$id]))throw new \DomainException('Distinct physical identities must be pinned; names are not equivalencies.');$seen[$id]=true;}
         if(count($seen)!==count($snapshot['courses']))throw new \DomainException('Every recorded physical course requires an applicability decision.');
         $target=$packet['target']??null;$mappings=$packet['mappings']??null;if(!is_array($mappings)||!array_is_list($mappings))throw new \DomainException('Explicit mapping list required.');$reasons=[];$versions=[];
-        if($target===null){if($mappings)throw new \DomainException('Course mappings cannot exist without an exact program version.');$reasons[]='A Northbridge-specific curriculum and exact program-version approval are required.';}
+        if($target===null){if($mappings)throw new \DomainException('Course mappings cannot exist without an exact program version.');$reasons[]='A Merivale-specific curriculum and exact program-version approval are required.';}
         else{
             if(!is_array($target)||($target['degreeLevel']??null)!==$snapshot['degreeLevel']||!is_string($target['programKey']??null)||trim($target['programKey'])===''||!preg_match('/^[a-f0-9]{64}$/D',$target['versionHash']??''))throw new \DomainException('Exact degree and immutable program identity required.');
             $published=$snapshot['programVersions'][$target['programKey']]??null;
@@ -91,7 +91,7 @@ final class ProgramCompletion
         if(!in_array($facts['Program']??null,["Master's",'PhD'],true)||(int)($facts['major_ID']??0)<1)return null;
         $computing=(int)$facts['major_ID']===1;
         return ['status'=>'review-required','heading'=>$computing?'Computer Science curriculum review':'Graduate curriculum and historical applicability review',
-            'message'=>$computing?'Your recorded Computer Science program is preserved. Its Northbridge-specific curriculum and historical course mappings require approval. Data Science is a separate degree; no equivalence is approved.':'Your recorded degree level, legacy program label and academic attempts are preserved. An approved exact program version and reviewed historical course mappings are required before academic results or eligibility can be certified. A matching name does not establish program equivalence.',
+            'message'=>$computing?'Your recorded Computer Science program is preserved. Its Merivale-specific curriculum and historical course mappings require approval. Data Science is a separate degree; no equivalence is approved.':'Your recorded degree level, legacy program label and academic attempts are preserved. An approved exact program version and reviewed historical course mappings are required before academic results or eligibility can be certified. A matching name does not establish program equivalence.',
             'degreeLevel'=>$facts['Program'],'academicActivationAllowed'=>false];
     }
 

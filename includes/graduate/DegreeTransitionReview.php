@@ -1,6 +1,6 @@
 <?php
 declare(strict_types=1);
-namespace Northbridge\Graduate;
+namespace Merivale\Graduate;
 require_once __DIR__.'/CurriculumPlan.php';
 
 /** Diagnostic alternatives only: preserves every attempt and grants zero credit. */

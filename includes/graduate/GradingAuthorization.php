@@ -1,6 +1,6 @@
 <?php
 declare(strict_types=1);
-namespace Northbridge\Graduate;
+namespace Merivale\Graduate;
 
 require_once __DIR__.'/AcademicOperations.php';
 
@@ -17,7 +17,7 @@ final class GradingAuthorization
                 || (int)($_SESSION['user_id']??0)!==$faculty
                 || !is_string($_SESSION['auth_version']??null)
                 || !hash_equals($_SESSION['auth_version'],hash('sha256',$password))
-                || !\Northbridge\Account\Access::permitted($pdo,$faculty,$lock)) return $deny;
+                || !\Merivale\Account\Access::permitted($pdo,$faculty,$lock)) return $deny;
             $ids=array_map('intval',array_column($roster,'student_ID'));sort($ids,SORT_NUMERIC);
             $q=$pdo->prepare('SELECT * FROM Course_Section WHERE CRN=?'.($lock?' FOR SHARE':''));
             $q->execute([$section['CRN']]);$physical=$q->fetch(\PDO::FETCH_ASSOC);
@@ -36,7 +36,7 @@ final class GradingAuthorization
                 }
                 $source=$course ? ($metadata['sources'][$course['source_ID']]??null) : null;
                 if (!$course || $course['review_Status']!=='verified' || !$source || $source['review_Status']!=='verified'
-                    || !in_array($source['authority'],['official','northbridge'],true)
+                    || !in_array($source['authority'],['official','merivale'],true)
                     || ($s['courseVersionHash']??null)!==Identity::hash($course)) return $deny;
                 $qualification=$p['qualification']??null;$proof=$qualification['evidence']??null;
                 $file=is_array($proof)?\evidence_artifact_path($proof['artifact']??null,$proof['sha256']??null):false;
@@ -48,7 +48,7 @@ final class GradingAuthorization
                     || ($qualification['supervision']??null)!==false || !$file
                     || str_starts_with($file,realpath(__DIR__.'/../..').'/')
                     || ($proof['sha256']??null)!==hash_file('sha256',$file)
-                    || !in_array($proof['authority']??null,['verified-personnel-source','northbridge-project-fictional'],true)) return $deny;
+                    || !in_array($proof['authority']??null,['verified-personnel-source','merivale-project-fictional'],true)) return $deny;
                 $isSynthetic=$e['approval']['synthetic'];
                 if ($isSynthetic) {
                     $engineering=FixtureScope::engineering($pdo);$scope=$engineering??FixtureScope::integration147($pdo);
@@ -84,7 +84,7 @@ final class GradingAuthorization
     {
         try {
             $current=json_decode($r['evidence_JSON']??'null',true);
-            if(($current['kind']??null)==='northbridge-final-grade-entry'){require_once __DIR__.'/../final-grade-policy.php';return \FinalGradePolicy::graduateProof($pdo,$r,$sid,$instant);}
+            if(($current['kind']??null)==='merivale-final-grade-entry'){require_once __DIR__.'/../final-grade-policy.php';return \FinalGradePolicy::graduateProof($pdo,$r,$sid,$instant);}
             if(($r['student_Type']??null)!=='Graduate'||($r['course_Type']??null)!=='Graduate'
                 ||(int)($r['student_ID']??0)!==$sid||($r['release_Kind']??null)!=='immediate-final'
                 ||!is_string($r['receipt_ID']??null)||!preg_match('/^[a-f0-9]{32}$/D',$r['receipt_ID'])
@@ -98,7 +98,7 @@ final class GradingAuthorization
             if(!is_array($a))return false;
             if(!isset($a['payload'],$a['approval'])){
                 // Compatibility with the first isolated147 receipt; exact independently pinned evidence only.
-                if($db!=='northbridge_ow_rebuild_2026_147'||($e['synthetic']??null)!==true)return false;
+                if($db!=='merivale_ow_rebuild_2026_147'||($e['synthetic']??null)!==true)return false;
                 $reg=AcademicOperations::registry();$term=(int)($e['qualification']['term']??0);
                 $a+=($reg['operations'][$sid.':'.$term.':grading']??[]);
             }

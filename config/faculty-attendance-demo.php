@@ -1,7 +1,7 @@
 <?php
 declare(strict_types=1);
 
-$directory = runtime_value('NORTHBRIDGE_CLASS_ATTENDANCE_DIR');
+$directory = runtime_value('MERIVALE_CLASS_ATTENDANCE_DIR');
 if (runtime_value('APP_ENV', 'local') !== 'local' || !$directory) {
     return null;
 }

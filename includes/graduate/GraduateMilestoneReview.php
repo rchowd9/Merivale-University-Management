@@ -28,7 +28,7 @@ final class GraduateMilestoneReview
     /** The pure review engine accepts only matched, protected rehearsal identities. */
     private static function scopeCandidate(array $scope):?string
     {
-        if(($scope['testTarget']??null)==='northbridge_ow_rebuild_2026_147'&&($scope['syntheticOnly']??null)===true&&is_string($scope['programKey']??null)&&str_starts_with($scope['programKey'],'nb'))return '147';
+        if(($scope['testTarget']??null)==='merivale_ow_rebuild_2026_147'&&($scope['syntheticOnly']??null)===true&&is_string($scope['programKey']??null)&&str_starts_with($scope['programKey'],'nb'))return '147';
         foreach(['133','135']as$n)if(is_string($scope['programKey']??null)&&str_starts_with($scope['programKey'],'synthetic'.$n.':')&&is_string($scope['sourceId']??null)&&str_starts_with($scope['sourceId'],'synthetic'.$n.':'))return$n;
         return null;
     }
@@ -99,8 +99,8 @@ final class GraduateMilestoneReview
     {
         self::code($code);
         $database=$this->pdo->query('SELECT DATABASE()')->fetchColumn();
-        if(!in_array($database,['northbridge_ow_rebuild_2026_133','northbridge_ow_rebuild_2026_135','northbridge_ow_rebuild_2026_147'],true))throw new \DomainException('Graduate milestone reviews are not activated in this environment.');
-        $candidate=$database==='northbridge_ow_rebuild_2026_147'?'147':($database==='northbridge_ow_rebuild_2026_135'?'135':'133');
+        if(!in_array($database,['merivale_ow_rebuild_2026_133','merivale_ow_rebuild_2026_135','merivale_ow_rebuild_2026_147'],true))throw new \DomainException('Graduate milestone reviews are not activated in this environment.');
+        $candidate=$database==='merivale_ow_rebuild_2026_147'?'147':($database==='merivale_ow_rebuild_2026_135'?'135':'133');
         $packet=$candidate==='147'?FixtureScope::integration147($this->pdo):FixtureScope::packet($this->pdo);
         if($packet===null)throw new \DomainException('Graduate milestone reviews require a current isolated fixture scope.');
         $q=$this->pdo->prepare('SELECT * FROM NB_GraduateAssignment WHERE assignment_ID=?'.($write?' FOR UPDATE':''));$q->execute([$id]);$assignment=$q->fetch(\PDO::FETCH_ASSOC);
@@ -111,7 +111,7 @@ final class GraduateMilestoneReview
         if($program)MetadataRevision::assertReadable($this->pdo,'program',$program);
         if(!is_array($scope)||self::scopeCandidate($scope)!==$candidate||!$program||!($candidate==='147'?FixtureScope::student147($this->pdo,(int)$assignment['student_ID'],$program):FixtureScope::student($this->pdo,(int)$assignment['student_ID'],$program)&&FixtureScope::source($this->pdo,$program['source_ID'])))throw new \DomainException('This student has no independently reviewed supervision scope.');
         $q=$this->pdo->prepare('SELECT * FROM NB_GraduateSource WHERE source_ID=?'.($write?' FOR SHARE':''));$q->execute([$program['source_ID']]);$source=$q->fetch(\PDO::FETCH_ASSOC);
-        if(!$source||!($candidate==='147'?$source['review_Status']==='verified'&&in_array($source['authority'],['northbridge','official'],true):$source['authority']==='synthetic')||($scope['studentId']??null)!==(int)$assignment['student_ID']||($scope['assignmentId']??null)!==$id||($scope['programKey']??null)!==$assignment['program_Key']
+        if(!$source||!($candidate==='147'?$source['review_Status']==='verified'&&in_array($source['authority'],['merivale','official'],true):$source['authority']==='synthetic')||($scope['studentId']??null)!==(int)$assignment['student_ID']||($scope['assignmentId']??null)!==$id||($scope['programKey']??null)!==$assignment['program_Key']
             ||($scope['versionHash']??null)!==Identity::hash($program)||($scope['assignmentHash']??null)!==Identity::hash($assignment)||($scope['sourceId']??null)!==$program['source_ID']||($scope['sourceHash']??null)!==Identity::hash($source))throw new \DomainException('The reviewed program, source or assignment changed.');
         $scope['milestoneCode']=$code;
         if($candidate==='147'){require_once __DIR__.'/OfferingAuthorization.php';if(($scope['supervisorFactsHash']??null)!==Identity::hash(OfferingAuthorization::facultyFacts($this->pdo,$scope['supervisorId'])))throw new \DomainException('The synthetic planning-review supervisor changed.');}

@@ -12,17 +12,17 @@ final class StudentRegistrationDenied extends DomainException
 function student_registration_policy(): array
 {
     $policy=require __DIR__.'/../config/registration-windows.php';
-    if((getenv('NORTHBRIDGE_GRADUATE_135_FIXTURES')==='1'||getenv('NORTHBRIDGE_GRADUATE_136_FIXTURES')==='1'||getenv('NORTHBRIDGE_GRADUATE_1401_FIXTURES')==='1'||getenv('NORTHBRIDGE_INTEGRATED_147_FIXTURES')==='1')){
+    if((getenv('MERIVALE_GRADUATE_135_FIXTURES')==='1'||getenv('MERIVALE_GRADUATE_136_FIXTURES')==='1'||getenv('MERIVALE_GRADUATE_1401_FIXTURES')==='1'||getenv('MERIVALE_INTEGRATED_147_FIXTURES')==='1')){
         global $pdo;
-        if(isset($pdo)&&$pdo instanceof PDO){require_once __DIR__.'/graduate/FixtureScope.php';$journey=\Northbridge\Graduate\FixtureScope::studentJourney135($pdo,(int)($_SESSION['user_id']??0));
+        if(isset($pdo)&&$pdo instanceof PDO){require_once __DIR__.'/graduate/FixtureScope.php';$journey=\Merivale\Graduate\FixtureScope::studentJourney135($pdo,(int)($_SESSION['user_id']??0));
             if($journey!==null&&is_array($journey['registrationPolicy']??null))$policy=$journey['registrationPolicy'];
         }
     }
-    $override=getenv('NORTHBRIDGE_REGISTRATION_FIXTURE_POLICY');
+    $override=getenv('MERIVALE_REGISTRATION_FIXTURE_POLICY');
     if($override!==false&&$override!==''){
         global $pdo;
         $path=realpath($override);
-        if(!in_array($pdo->query('SELECT DATABASE()')->fetchColumn(),['northbridge_ow_rebuild_2026_40','northbridge_ow_rebuild_2026_49'],true)||!$path||!str_starts_with($path,'/private/tmp/'))throw new RuntimeException('Registration fixture policy requires a designated isolated fixture database.');
+        if(!in_array($pdo->query('SELECT DATABASE()')->fetchColumn(),['merivale_ow_rebuild_2026_40','merivale_ow_rebuild_2026_49'],true)||!$path||!str_starts_with($path,'/private/tmp/'))throw new RuntimeException('Registration fixture policy requires a designated isolated fixture database.');
         $policy=json_decode(file_get_contents($path),true,512,JSON_THROW_ON_ERROR);
     }
     return $policy;
@@ -73,17 +73,17 @@ final class StudentRegistration
     private array $atomicCourses=[];
     private float $atomicCredits=0;
     private bool $inAtomicSwap=false;
-    private ?\Northbridge\Academic\RebuildRegistrar $registrar=null;
+    private ?\Merivale\Academic\RebuildRegistrar $registrar=null;
     private ?array $isolatedTimeline=null;
     public function __construct(private PDO $pdo,private int $studentID,private array $policy,private ?DateTimeImmutable $now=null,private ?Closure $closedDropAuthorization=null)
     {
         // Exact tagged147 journeys only; no request parameter or original identity can supply a calendar.
-        if($pdo->query('SELECT DATABASE()')->fetchColumn()==='northbridge_ow_rebuild_2026_147'){
+        if($pdo->query('SELECT DATABASE()')->fetchColumn()==='merivale_ow_rebuild_2026_147'){
             require_once __DIR__.'/graduate/IsolatedPilot.php';
-            $journey=\Northbridge\Graduate\FixtureScope::studentJourney135($pdo,$studentID);
-            if($journey!==null){$this->isolatedTimeline=\Northbridge\Graduate\FixtureScope::timeline135($pdo,$studentID);
+            $journey=\Merivale\Graduate\FixtureScope::studentJourney135($pdo,$studentID);
+            if($journey!==null){$this->isolatedTimeline=\Merivale\Graduate\FixtureScope::timeline135($pdo,$studentID);
                 if(is_array($journey['registrationPolicy']??null))$this->policy=$journey['registrationPolicy'];
-                if($this->now===null)$this->now=\Northbridge\Graduate\IsolatedPilot::clock($pdo,$studentID);
+                if($this->now===null)$this->now=\Merivale\Graduate\IsolatedPilot::clock($pdo,$studentID);
             }
         }
     }
@@ -95,7 +95,7 @@ final class StudentRegistration
         if(!$row)return null;
         $this->student=$row;
         if($row['student_Type']==='Undergraduate'&&academic_portal_enabled($this->pdo)){
-            $this->registrar??=new \Northbridge\Academic\RebuildRegistrar($this->pdo);$this->context=$this->registrar->student($this->studentID,true,forRegistration:true);
+            $this->registrar??=new \Merivale\Academic\RebuildRegistrar($this->pdo);$this->context=$this->registrar->student($this->studentID,true,forRegistration:true);
             if($this->context){
                 $credits=$this->context['completedStandingCredits'];
                 $this->student['registrationYear']=$credits>=88?4:($credits>=57?3:($credits>=32?2:1));
@@ -114,14 +114,14 @@ final class StudentRegistration
     }
     private function registrations(int $term): array
     {
-        $q=$this->pdo->prepare('SELECT e.CRN,e.semester_ID,e.Grade,cs.course_ID,c.course_Credits FROM Enrollment e JOIN Course_Section cs ON cs.CRN=e.CRN JOIN Course c ON c.course_ID=cs.course_ID WHERE e.student_ID=? AND e.semester_ID=? ORDER BY e.CRN');$q->execute([$this->studentID,$term]);return \Northbridge\Graduate\CreditRecording::enrollments($this->pdo,$q->fetchAll(),$this->studentID);
+        $q=$this->pdo->prepare('SELECT e.CRN,e.semester_ID,e.Grade,cs.course_ID,c.course_Credits FROM Enrollment e JOIN Course_Section cs ON cs.CRN=e.CRN JOIN Course c ON c.course_ID=cs.course_ID WHERE e.student_ID=? AND e.semester_ID=? ORDER BY e.CRN');$q->execute([$this->studentID,$term]);return \Merivale\Graduate\CreditRecording::enrollments($this->pdo,$q->fetchAll(),$this->studentID);
     }
     public function credits(int $term): float{return array_sum(array_map(static fn($r)=>(float)$r['course_Credits'],$this->registrations($term)));}
     private function course(string $id): ?array
     {
         if(!array_key_exists($id,$this->courses)){
             if(!academic_portal_enabled($this->pdo))return $this->courses[$id]=null;
-            require_once __DIR__.'/academic/course-versions.php';$r=(new \Northbridge\Academic\CourseVersions($this->pdo))->byID($id);$this->courses[$id]=$r?['key'=>$r['version_Key'],'definition'=>json_decode($r['definition_JSON'],true,512,JSON_THROW_ON_ERROR),'rule'=>json_decode($r['rule_JSON'],true,512,JSON_THROW_ON_ERROR)]:null;
+            require_once __DIR__.'/academic/course-versions.php';$r=(new \Merivale\Academic\CourseVersions($this->pdo))->byID($id);$this->courses[$id]=$r?['key'=>$r['version_Key'],'definition'=>json_decode($r['definition_JSON'],true,512,JSON_THROW_ON_ERROR),'rule'=>json_decode($r['rule_JSON'],true,512,JSON_THROW_ON_ERROR)]:null;
         }
         return $this->courses[$id];
     }
@@ -131,7 +131,7 @@ final class StudentRegistration
     }
     private function prerequisite(string $id,string $term,int $semesterID): array
     {
-        if(($this->student()['student_Type']??null)==='Graduate'){require_once __DIR__.'/graduate/Registrar.php';return (new \Northbridge\Graduate\Registrar($this->pdo,$this->studentID))->prerequisite($id,$term,$this->registrations($semesterID));}
+        if(($this->student()['student_Type']??null)==='Graduate'){require_once __DIR__.'/graduate/Registrar.php';return (new \Merivale\Graduate\Registrar($this->pdo,$this->studentID))->prerequisite($id,$term,$this->registrations($semesterID));}
 
         $this->student();$course=$this->course($id);
         if(!$course||!$this->context)return ['status'=>'review-required','reason'=>'Reviewed undergraduate prerequisite records are required.'];
@@ -144,7 +144,7 @@ final class StudentRegistration
                 $properties[$attempt['courseCode']]['labBearing']=$attempt['labBearing'];
             }
         }
-        return (new \Northbridge\Academic\RebuildPrerequisiteEvaluator($this->context,$properties,$target,$course['key'],$bundle))->evaluate($course['rule']);
+        return (new \Merivale\Academic\RebuildPrerequisiteEvaluator($this->context,$properties,$target,$course['key'],$bundle))->evaluate($course['rule']);
     }
     private function evaluateOne(int $crn,string $action): array
     {
@@ -152,7 +152,7 @@ final class StudentRegistration
         $student=$this->student();if(!$student)return ['allowed'=>false,'reasons'=>['Your student record could not be found.'],'section'=>null];
         $q=$this->pdo->prepare('SELECT cs.*,c.course_Name,c.course_Type,c.course_Credits,s.semester_Name FROM Course_Section cs JOIN Course c ON c.course_ID=cs.course_ID JOIN Semester s ON s.semester_ID=cs.semester_ID WHERE cs.CRN=?');$q->execute([$crn]);$section=$q->fetch();
         if(!$section)return ['allowed'=>false,'reasons'=>['Course section could not be found.'],'section'=>null];
-        try{$section=\Northbridge\Graduate\CreditRecording::section($this->pdo,$section);}catch(DomainException){return ['allowed'=>false,'reasons'=>['Recorded section credits require registrar review.'],'section'=>$section];}
+        try{$section=\Merivale\Graduate\CreditRecording::section($this->pdo,$section);}catch(DomainException){return ['allowed'=>false,'reasons'=>['Recorded section credits require registrar review.'],'section'=>$section];}
         $reasons=[];
         if(section_cancelled($this->pdo,$crn))$reasons[]='This section has been cancelled. Choose another available offering.';
         if($student['student_Type']==='Undergraduate'){
@@ -161,7 +161,7 @@ final class StudentRegistration
         }
         if($student['student_Type']==='Graduate'){
             require_once __DIR__.'/graduate/Registrar.php';
-            $graduate=(new \Northbridge\Graduate\Registrar($this->pdo,$this->studentID))->registration($section,$this->registrations((int)$section['semester_ID']),$action);
+            $graduate=(new \Merivale\Graduate\Registrar($this->pdo,$this->studentID))->registration($section,$this->registrations((int)$section['semester_ID']),$action);
             $reasons=array_merge($reasons,$graduate['reasons']);
         }
         $allowedTerms=array_column($this->semesters(),'semester_ID');
@@ -188,10 +188,10 @@ final class StudentRegistration
             $limit=$this->limit();if($limit===null)$reasons[]='Your enrollment type needs review.';elseif($this->credits((int)$section['semester_ID'])+($this->atomicCredits?:((float)$section['course_Credits']))>$limit)$reasons[]='This would exceed your '.$limit.'-credit semester limit.';
             if((int)$section['available_Seats']<=0)$reasons[]='No seats are currently available.';
             if($student['student_Type']==='Undergraduate'){
-            require_once __DIR__.'/academic/course-versions.php';if(!(new \Northbridge\Academic\CourseVersions($this->pdo))->effective($section['course_ID'],(int)$section['semester_ID']))$reasons[]='This course version is not effective for the selected semester.';
+            require_once __DIR__.'/academic/course-versions.php';if(!(new \Merivale\Academic\CourseVersions($this->pdo))->effective($section['course_ID'],(int)$section['semester_ID']))$reasons[]='This course version is not effective for the selected semester.';
             $course=$this->course($section['course_ID']);
             foreach($registered as $r){$other=$this->course($r['course_ID']);if($course&&$other&&$other['definition']['courseCode']===$course['definition']['courseCode']&&(int)$r['CRN']!==$crn)$reasons[]='You are already registered for another section of this course.';}
-            if($course&&$this->context)foreach($this->context['attempts'] as $attempt)if($attempt['courseCode']===$course['definition']['courseCode']&&$attempt['status']==='completed'&&\Northbridge\Academic\Transcript::meets($attempt,null)===true){$reasons[]='You have already passed this course.';break;}
+            if($course&&$this->context)foreach($this->context['attempts'] as $attempt)if($attempt['courseCode']===$course['definition']['courseCode']&&$attempt['status']==='completed'&&\Merivale\Academic\Transcript::meets($attempt,null)===true){$reasons[]='You have already passed this course.';break;}
             $prerequisite=$this->prerequisite($section['course_ID'],$section['semester_Name'],(int)$section['semester_ID']);
             if($prerequisite['status']!=='satisfied')$reasons[]=$prerequisite['status']==='conditional'?'A final prerequisite grade or required approval is pending.':'Prerequisites are not satisfied or need registrar review.';
             if($student['student_Type']==='Undergraduate'&&$course&&$this->registrar){preg_match('/^(Spring|Fall) (\d+)$/',$section['semester_Name'],$parts);$target=(int)($parts[2].($parts[1]==='Fall'?'09':'02'));$applicability=$this->registrar->registrationApplicability($this->studentID,$section['course_ID'],$target);if($applicability['status']!=='applicable')$reasons[]=$applicability['reason'];}
@@ -211,7 +211,7 @@ final class StudentRegistration
         if(!in_array($action,['register','drop'],true))throw new InvalidArgumentException('Invalid action.');
         $q=$this->pdo->prepare('SELECT CRN,course_ID,semester_ID FROM Course_Section WHERE CRN=?');$q->execute([$crn]);$section=$q->fetch();$out=['crns'=>[$crn],'companion'=>null,'partnerCode'=>null,'reasons'=>[]];if(!$section)return $out;
         $course=$this->course($section['course_ID']);$pairs=require __DIR__.'/../config/transcript-course-pairs.php';$code=$course['definition']['courseCode']??null;$partner=$code===null?null:($pairs[$code]??array_search($code,$pairs,true));if($partner===false)$partner=null;
-        if(($course['definition']['origin']??null)==='northbridge-version'&&$partner!==null){$out['reasons'][]='This successor lecture/lab relationship needs reviewed exact-version evidence before registration or dropping.';return $out;}
+        if(($course['definition']['origin']??null)==='merivale-version'&&$partner!==null){$out['reasons'][]='This successor lecture/lab relationship needs reviewed exact-version evidence before registration or dropping.';return $out;}
         if(($course['definition']['catalogVersion']??null)!=='2026-2027')$partner=null;
         if(!$partner){if($companion!==null)$out['reasons'][]='This course does not accept a lecture/lab companion selection.';return $out;}$out['partnerCode']=$partner;
         $policy=json_decode(file_get_contents(__DIR__.'/../config/lecture-lab-pairs.json'),true,512,JSON_THROW_ON_ERROR);$optional=$policy['catalogOptionalPairs']??[];if($companion===null&&(in_array($code,$optional,true)||in_array($partner,$optional,true)))return $out;
@@ -237,15 +237,15 @@ final class StudentRegistration
         if(($this->student()['student_Type']??null)!=='Graduate')return;
         foreach($sections as$section){
             $q=$this->pdo->prepare('SELECT semester_Name FROM Semester WHERE semester_ID=?');$q->execute([$section['semester_ID']]);$section['semester_Name']=$q->fetchColumn();
-            $term=\Northbridge\Graduate\Repository::term($section['semester_Name']);
+            $term=\Merivale\Graduate\Repository::term($section['semester_Name']);
             if($term===null)throw new StudentRegistrationDenied(['The graduate semester requires review.']);
-            $context=(new \Northbridge\Graduate\Repository($this->pdo))->context($this->studentID,$term);
+            $context=(new \Merivale\Graduate\Repository($this->pdo))->context($this->studentID,$term);
             if($context['status']!=='configured')throw new StudentRegistrationDenied(['Graduate academic evidence changed. No change was saved.']);
             if(is_array($context['operationPermissions']??null)){
                 if(!$context['operationPermissions']['progression'])throw new StudentRegistrationDenied(['Graduate progression authority changed. No change was saved.']);
-                try{\Northbridge\Graduate\AcademicOperations::registration($this->pdo,$this->studentID,$section,$action);}
+                try{\Merivale\Graduate\AcademicOperations::registration($this->pdo,$this->studentID,$section,$action);}
                 catch(Throwable){throw new StudentRegistrationDenied(['Graduate enrollment authorization changed. No change was saved.']);}
-                if((new \Northbridge\Graduate\Registrar($this->pdo,$this->studentID))->progression($term)['status']!=='calculated')throw new StudentRegistrationDenied(['Graduate progression evidence changed. No change was saved.']);
+                if((new \Merivale\Graduate\Registrar($this->pdo,$this->studentID))->progression($term)['status']!=='calculated')throw new StudentRegistrationDenied(['Graduate progression evidence changed. No change was saved.']);
             }
         }
     }
@@ -270,7 +270,7 @@ final class StudentRegistration
             $fresh=$this->pairing($crn,$action,$plan['companion']);$freshIDs=$fresh['crns'];sort($freshIDs,SORT_NUMERIC);if($freshIDs!==$ids||$fresh['reasons'])throw new StudentRegistrationDenied(['The lecture/lab choices changed. Refresh and try again.']);
             $evaluation=$this->evaluate($crn,$action,$plan['companion']);if(!$evaluation['allowed'])throw new StudentRegistrationDenied($evaluation['reasons']);
             foreach($locked as$id=>$row){$q=$this->pdo->prepare('SELECT student_ID FROM Enrollment WHERE CRN=? AND semester_ID=? FOR SHARE');$q->execute([$id,$row['semester_ID']]);$enrolled=count($q->fetchAll());$capacity=schedule_section_capacity($this->pdo,$id);if((int)$row['available_Seats']!==$capacity-$enrolled||$enrolled>$capacity)throw new StudentRegistrationDenied(['The section seat count needs registrar review.']);if($action==='register'&&$enrolled>=$capacity)throw new StudentRegistrationDenied(['No seats are currently available.']);}
-            if($action==='register'){foreach($locked as$id=>$row){$this->pdo->prepare('INSERT INTO Enrollment(student_ID,CRN,semester_ID,Grade) VALUES(?,?,?,NULL)')->execute([$this->studentID,$id,$row['semester_ID']]);\Northbridge\Graduate\CreditRecording::recordEnrollment($this->pdo,$this->studentID,(int)$id);}}
+            if($action==='register'){foreach($locked as$id=>$row){$this->pdo->prepare('INSERT INTO Enrollment(student_ID,CRN,semester_ID,Grade) VALUES(?,?,?,NULL)')->execute([$this->studentID,$id,$row['semester_ID']]);\Merivale\Graduate\CreditRecording::recordEnrollment($this->pdo,$this->studentID,(int)$id);}}
             else{
                 $remaining=array_values(array_filter($this->registrations((int)$locked[$crn]['semester_ID']),static fn($r)=>!in_array((int)$r['CRN'],$ids,true)));$before=[];foreach($remaining as$r)$before[$r['CRN']]=$this->prerequisite($r['course_ID'],$evaluation['section']['semester_Name'],(int)$evaluation['section']['semester_ID'])['status'];
                 foreach($locked as$id=>$row){$delete=$this->pdo->prepare('DELETE FROM Enrollment WHERE student_ID=? AND CRN=? AND semester_ID=? AND Grade IS NULL');$delete->execute([$this->studentID,$id,$row['semester_ID']]);if($delete->rowCount()!==1)throw new StudentRegistrationDenied(['Your registration changed. Refresh and try again.']);}

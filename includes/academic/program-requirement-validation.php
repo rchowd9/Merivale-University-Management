@@ -8,7 +8,7 @@ final class ProgramRequirementValidation
  public function __construct(private \PDO$pdo,private array$p,private ?array$base=null){}
  public static function courseEvidence(\PDO$pdo,array$c):void
  {
-  if(!in_array($c['definition']['origin']??null,['northbridge-created','northbridge-version'],true))return;
+  if(!in_array($c['definition']['origin']??null,['merivale-created','merivale-version'],true))return;
   $q=$pdo->prepare("SELECT r.payload_JSON FROM NB_CourseDraft d JOIN NB_CourseDraftRevision r USING(draft_ID) WHERE d.published_Course_ID=? AND r.action='Publish' ORDER BY r.revision DESC LIMIT 1");$q->execute([$c['course_ID']]);$raw=$q->fetchColumn();if(!$raw)throw new \DomainException('Course publication evidence requires review.');$packet=json_decode($raw,true,512,JSON_THROW_ON_ERROR);$definition=$packet['definition']??null;$approval=$packet['approval']??null;$ledger=json_decode(file_get_contents(__DIR__.'/../../config/course-publication-approvals.json'),true,512,JSON_THROW_ON_ERROR);$current=is_array($definition)?($ledger['approvals'][CourseVersions::hash($definition)]??null):null;
   if(!is_array($approval)||($approval['status']??null)!=='approved'||empty($approval['approvalId'])||empty($approval['approvedBy'])||empty($approval['approvedAt'])||$approval!=$current||$approval!=($c['definition']['publicationApproval']??null)||($approval['synthetic']??false)===true)throw new \DomainException('Course source approval requires review before association.');
  }

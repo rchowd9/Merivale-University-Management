@@ -1,6 +1,6 @@
 <?php
 declare(strict_types=1);
-namespace Northbridge\Graduate;
+namespace Merivale\Graduate;
 require_once __DIR__.'/Identity.php';
 require_once __DIR__.'/../department-management.php';
 
@@ -64,7 +64,7 @@ final class DepartmentPlan
             'awardName'=>'Master of Science', 'degreeLevel'=>'Masters', 'credits'=>30,
             'requiredCourses'=>9, 'electiveCount'=>1, 'electiveOptions'=>4,
             'physicalCourses'=>13, 'firstEffectiveTerm'=>4054, 'capstone'=>'BU7591',
-            'authority'=>'Northbridge project owner', 'editionCertified'=>false];
+            'authority'=>'Merivale project owner', 'editionCertified'=>false];
         $p['program']['effectiveTerm'] = 4054;
         $p['program']['publicationStatus'] = 'blocked-mandatory-department-metadata';
         $p['pendingApprovals'] = [

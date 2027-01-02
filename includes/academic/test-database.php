@@ -6,8 +6,8 @@ function academic_test_database(): PDO
     if (PHP_SAPI !== 'cli') throw new RuntimeException('Academic test tools are CLI only.');
     require dirname(__DIR__, 2) . '/config/database.php';
     if (!in_array($host, ['localhost', '127.0.0.1'], true)) throw new RuntimeException('Local database required.');
-    $target = 'northbridge_ow_2026_test';
-    if ($database !== 'northbridge_university') throw new RuntimeException('Portal must remain on the expected working database.');
+    $target = 'merivale_ow_2026_test';
+    if ($database !== 'merivale_university') throw new RuntimeException('Portal must remain on the expected working database.');
     $test = new PDO("mysql:host=$host;port=$port;dbname=$target;charset=utf8mb4", $username, $password,
         [PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION, PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC]);
     if ($test->query('SELECT DATABASE()')->fetchColumn() !== $target) throw new RuntimeException('Unexpected target database.');

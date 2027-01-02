@@ -9,7 +9,7 @@ try {
     $curated=OperationalPlans::curatedInventory($pdo);
     if ($curated) {
         $recorded=array_map(static fn(array $row):array=>array_merge($row,['review_Status'=>$row['published']?'verified':'review-required']),$curated['programs']);
-    } elseif (!isset($_GET['student_id']) && runtime_value('NORTHBRIDGE_GRADUATE_OPERATIONS_FILE','')==='') {
+    } elseif (!isset($_GET['student_id']) && runtime_value('MERIVALE_GRADUATE_OPERATIONS_FILE','')==='') {
         $recorded=OperationalPlans::recordedInventory($pdo);
     }
 } catch (Throwable) {

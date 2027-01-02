@@ -1,6 +1,6 @@
 <?php
 declare(strict_types=1);
-namespace Northbridge\Graduate;
+namespace Merivale\Graduate;
 require_once __DIR__.'/OriginalTransitionService.php';
 /** Private non-executable evidence packets. Never an approval registry or public download. */
 final class MappingReview
@@ -17,7 +17,7 @@ final class MappingReview
     }
     public static function packet(\PDO $pdo):array
     {
-        $path=realpath(getenv('NORTHBRIDGE_GRADUATE_MAPPING_REVIEW_FILE')?:'');$root=realpath(__DIR__.'/../..');$hash=getenv('NORTHBRIDGE_GRADUATE_MAPPING_REVIEW_SHA256');
+        $path=realpath(getenv('MERIVALE_GRADUATE_MAPPING_REVIEW_FILE')?:'');$root=realpath(__DIR__.'/../..');$hash=getenv('MERIVALE_GRADUATE_MAPPING_REVIEW_SHA256');
         if(!$path||!is_readable($path)||str_starts_with($path,$root.'/')||!is_string($hash)||!preg_match('/^[a-f0-9]{64}$/D',$hash)||!hash_equals($hash,hash_file('sha256',$path)))throw new \DomainException('The private mapping review is unavailable.');
         $p=json_decode(file_get_contents($path),true,512,JSON_THROW_ON_ERROR);
         if(($p['kind']??null)!=='graduate-student-mapping-review138'||($p['database']??null)!==$pdo->query('SELECT DATABASE()')->fetchColumn()||($p['executable']??null)!==false||($p['academicActivationAllowed']??null)!==false||!is_array($p['students']??null)||count($p['students'])!==1138)throw new \DomainException('The mapping review does not match this candidate.');

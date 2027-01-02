@@ -36,11 +36,11 @@ final class StudentSemesterSchedule
             LEFT JOIN Room r ON r.room_ID=cs.room_ID LEFT JOIN Building b ON b.Bldg_ID=r.Bldg_ID
             WHERE e.student_ID=? AND e.semester_ID=? ORDER BY cs.course_ID,e.CRN");
         $q->execute([$studentID,(int)$semester['semester_ID']]);
-        $rows=\Northbridge\Graduate\CreditRecording::enrollments($this->pdo,$q->fetchAll(),$studentID);$graduateContext=null;$graduateTerm=null;$syntheticGraduateScope=false;
+        $rows=\Merivale\Graduate\CreditRecording::enrollments($this->pdo,$q->fetchAll(),$studentID);$graduateContext=null;$graduateTerm=null;$syntheticGraduateScope=false;
         if(array_filter($rows,static fn($row)=>$row['course_Type']==='Graduate')){
-            try{require_once __DIR__.'/graduate/Repository.php';$graduateTerm=\Northbridge\Graduate\Repository::term($label);
-                if($graduateTerm!==null){$graduateContext=(new \Northbridge\Graduate\Repository($this->pdo))->context($studentID,$graduateTerm);
-                    $program=$graduateContext['program']??null;$syntheticGraduateScope=$program!==null&&in_array($this->pdo->query('SELECT DATABASE()')->fetchColumn(),['northbridge_ow_rebuild_2026_135','northbridge_ow_rebuild_2026_136'],true)&&\Northbridge\Graduate\FixtureScope::student($this->pdo,$studentID,$program);}
+            try{require_once __DIR__.'/graduate/Repository.php';$graduateTerm=\Merivale\Graduate\Repository::term($label);
+                if($graduateTerm!==null){$graduateContext=(new \Merivale\Graduate\Repository($this->pdo))->context($studentID,$graduateTerm);
+                    $program=$graduateContext['program']??null;$syntheticGraduateScope=$program!==null&&in_array($this->pdo->query('SELECT DATABASE()')->fetchColumn(),['merivale_ow_rebuild_2026_135','merivale_ow_rebuild_2026_136'],true)&&\Merivale\Graduate\FixtureScope::student($this->pdo,$studentID,$program);}
             }catch(Throwable $optionalGraduateMetadata){$graduateContext=null;}
         }
         foreach($rows as$row)$view['sections'][]=$this->section($row,$graduateContext,$graduateTerm,$syntheticGraduateScope);
@@ -54,15 +54,15 @@ final class StudentSemesterSchedule
         $program=$context['program'];$synthetic=($program['authority']??null)==='synthetic';
         if(!in_array($program['degree_Level']??null,['Masters','PhD'],true)||$synthetic&&!$synthetic135)return null;
         $matches=[];foreach($context['courses']as$key=>$course){
-            if(($course['relational_Course_ID']??null)!==($row['course_ID']??null)||!\Northbridge\Graduate\CourseVersion::applies($course,$term))continue;
+            if(($course['relational_Course_ID']??null)!==($row['course_ID']??null)||!\Merivale\Graduate\CourseVersion::applies($course,$term))continue;
             $matches[$key]=$course;
         }
         if(count($matches)!==1)return null;$key=array_key_first($matches);$course=$matches[$key];
         if(isset($row['credit_Receipt'])&&(($row['credit_Review']??null)!=='recorded-approved'||($row['credit_Receipt']['courseKey']??null)!==$key))return null;
         if(($course['course_Key']??null)!==$key||($course['degree_Level']??null)!==$program['degree_Level']||($course['title']??null)!==($row['course_Name']??null)||!is_string($course['course_Code']??null)||trim($course['course_Code'])===''||!is_string($course['catalog_Version']??null)||trim($course['catalog_Version'])==='')return null;
         if($synthetic){if(($program['review_Status']??null)!=='synthetic'||($program['source_Status']??null)!=='synthetic'||($course['authority']??null)!=='synthetic'||($course['source_Status']??null)!=='synthetic'||($course['review_Status']??null)!=='synthetic'||preg_match('/^(synthetic(?:135|136):)/D',$program['program_Key']??'',$fixturePrefix)!==1||!str_starts_with($course['course_Key'],$fixturePrefix[1]))return null;}
-        elseif(!in_array($program['authority']??null,['official','northbridge'],true)||($program['review_Status']??null)!=='verified'||($program['source_Status']??null)!=='verified'||($course['review_Status']??null)!=='verified'||($course['source_Status']??null)!=='verified'||!in_array($course['authority']??null,['official','northbridge'],true))return null;
-        try{if(\Northbridge\Graduate\Policy::creditUnits($course['credits']??null)!==\Northbridge\Graduate\Policy::creditUnits($row['physical_Credits']??$row['course_Credits']??null))return null;}catch(Throwable){return null;}
+        elseif(!in_array($program['authority']??null,['official','merivale'],true)||($program['review_Status']??null)!=='verified'||($program['source_Status']??null)!=='verified'||($course['review_Status']??null)!=='verified'||($course['source_Status']??null)!=='verified'||!in_array($course['authority']??null,['official','merivale'],true))return null;
+        try{if(\Merivale\Graduate\Policy::creditUnits($course['credits']??null)!==\Merivale\Graduate\Policy::creditUnits($row['physical_Credits']??$row['course_Credits']??null))return null;}catch(Throwable){return null;}
         return ['code'=>$course['course_Code'],'versionKey'=>$key,'catalogVersion'=>$course['catalog_Version'],'synthetic'=>$synthetic,'label'=>$synthetic?'Isolated synthetic graduate course version':'Reviewed graduate course version'];
     }
     private function section(array $row,?array $graduateContext=null,?int $graduateTerm=null,bool $syntheticGraduateScope=false): array
@@ -79,13 +79,13 @@ final class StudentSemesterSchedule
         if($row['course_Type']==='Undergraduate'){
             try{$q=$this->pdo->prepare('SELECT definition_JSON FROM NB_AcademicCourse WHERE course_ID=?');$q->execute([$row['course_ID']]);$raw=$q->fetchColumn();$shape=$raw?json_decode($raw,true,512,JSON_THROW_ON_ERROR):null;
                 if(!is_array($shape)||!is_string($shape['key']??null)||!is_string($shape['title']??null)||!is_numeric($shape['credits']??null)||!is_string($shape['courseCode']??null)||!preg_match('/^[A-Za-z][A-Za-z0-9_.-]{1,19}$/D',$shape['courseCode']))throw new DomainException('Course display evidence requires review.');
-                $v=(new \Northbridge\Academic\CourseVersions($this->pdo))->byID($row['course_ID']);
-                if(!$v||!(new \Northbridge\Academic\CourseVersions($this->pdo))->effective($row['course_ID'],(int)$row['section_semester_ID']))throw new DomainException('Course version unavailable.');
+                $v=(new \Merivale\Academic\CourseVersions($this->pdo))->byID($row['course_ID']);
+                if(!$v||!(new \Merivale\Academic\CourseVersions($this->pdo))->effective($row['course_ID'],(int)$row['section_semester_ID']))throw new DomainException('Course version unavailable.');
                 $definition=$v['definition'];$key=$definition['key'];$row['display_course_ID']=$definition['courseCode'];$catalogVerified=true;
             }catch(Throwable $metadataError){$reasons[]='Course catalog details require review; the recorded course identity and title are shown.';}
         }elseif($row['course_Type']==='Graduate'){
             try{$metadata=self::graduateCatalogue($row,$graduateContext,$graduateTerm,$syntheticGraduateScope);if($metadata===null)throw new DomainException('An exact configured graduate course version is required.');
-                \Northbridge\Graduate\MetadataRevision::assertReadable($this->pdo,'program',$graduateContext['program']);\Northbridge\Graduate\MetadataRevision::assertReadable($this->pdo,'course',$graduateContext['courses'][$metadata['versionKey']]);
+                \Merivale\Graduate\MetadataRevision::assertReadable($this->pdo,'program',$graduateContext['program']);\Merivale\Graduate\MetadataRevision::assertReadable($this->pdo,'course',$graduateContext['courses'][$metadata['versionKey']]);
                 $row['display_course_ID']=$metadata['code'];$row['graduate_Catalog_Label']=$metadata['label'];$row['graduate_Course_Version']=$metadata['versionKey'];$row['graduate_Catalog_Version']=$metadata['catalogVersion'];$catalogVerified=true;
             }catch(Throwable $optionalGraduateVersion){$reasons[]='Recorded graduate course; catalog mapping requires review.';}
         }
@@ -101,7 +101,7 @@ final class StudentSemesterSchedule
             $row['source_official_CRN']=$source['official_CRN'];$row['source_section_reference']=$source['source_Section'];
             SectionManagement::validateMeetings($meetings);
             $j=json_decode($source['source_JSON'],true,512,JSON_THROW_ON_ERROR);
-            if(!is_array($j)||!in_array($j['sourceRelationship']??null,['same-course-offering','northbridge-only-in-person-pattern'],true)||!is_array($j['meetings']??null)||!array_is_list($j['meetings']))throw new DomainException('Meeting source requires review.');
+            if(!is_array($j)||!in_array($j['sourceRelationship']??null,['same-course-offering','merivale-only-in-person-pattern'],true)||!is_array($j['meetings']??null)||!array_is_list($j['meetings']))throw new DomainException('Meeting source requires review.');
             foreach($j['meetings']as$entry)foreach(['monday','tuesday','wednesday','thursday','friday','saturday','sunday']as$day)if(!is_array($entry)||!array_key_exists($day,$entry)||(!is_bool($entry[$day])&&$entry[$day]!==null))throw new DomainException('Meeting day evidence requires review.');
             $sourceID=$j['termId']??null;if((!is_int($sourceID)&&(!is_string($sourceID)||!ctype_digit($sourceID)))||(int)$sourceID<1)throw new DomainException('Semester evidence requires review.');
             $expected=SectionManagement::sourceMeetings($j);
@@ -111,7 +111,7 @@ final class StudentSemesterSchedule
             if((string)$source['source_Term']!==$termCode||(string)($j['term']??'')!==$termCode||(int)($j['termId']??0)!==(int)$row['section_semester_ID'])throw new DomainException('Exact semester evidence requires review.');
             $courseKey=$key??$row['course_ID'];
             if(($j['courseKey']??null)!==$courseKey)throw new DomainException('Physical course evidence requires review.');
-            if(($j['sourceRelationship']??null)==='northbridge-only-in-person-pattern'&&$source['official_CRN']!==null)throw new DomainException('Section provenance requires review.');
+            if(($j['sourceRelationship']??null)==='merivale-only-in-person-pattern'&&$source['official_CRN']!==null)throw new DomainException('Section provenance requires review.');
             $normalize=static function(array $rows):array{$out=[];foreach($rows as$r)$out[]=implode('|',array_map(static fn($k)=>(string)($r[$k]??''),['day_Of_Week','start_Time','end_Time','start_Date','end_Date']));sort($out,SORT_STRING);return$out;};
             if(!$expected||$normalize($expected)!==$normalize($meetings))throw new DomainException('Meeting evidence differs.');
             $p=require __DIR__.'/../config/registration-windows.php';$calendar=$p['terms'][$termName]['parts']['full']??null;

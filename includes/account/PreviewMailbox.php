@@ -1,6 +1,6 @@
 <?php
 declare(strict_types=1);
-namespace Northbridge\Account;
+namespace Merivale\Account;
 
 require_once __DIR__.'/../graduate/FixtureScope.php';
 
@@ -11,12 +11,12 @@ final class PreviewMailbox extends \PHPMailer\PHPMailer\PHPMailer
     {
         parent::__construct(true);
         $this->CharSet='UTF-8';
-        $this->setFrom('no-reply@northbridge.edu','Northbridge isolated test mailbox');
+        $this->setFrom('no-reply@merivale.edu','Merivale isolated test mailbox');
     }
 
     public function send(): bool
     {
-        $scope=\Northbridge\Graduate\FixtureScope::integration147($this->db);
+        $scope=\Merivale\Graduate\FixtureScope::integration147($this->db);
         if(!$scope||($scope['mailDirectory']??null)!==$this->directory||$this->getCcAddresses()||$this->getBccAddresses())throw new \RuntimeException('Local test delivery is unavailable.');
         $to=$this->getToAddresses();
         if(count($to)!==1)throw new \RuntimeException('One disposable test recipient is required.');
@@ -38,7 +38,7 @@ final class PreviewMailbox extends \PHPMailer\PHPMailer\PHPMailer
 
     public static function directory(\PDO $pdo): ?string
     {
-        $scope=\Northbridge\Graduate\FixtureScope::integration147($pdo);$dir=$scope['mailDirectory']??null;
+        $scope=\Merivale\Graduate\FixtureScope::integration147($pdo);$dir=$scope['mailDirectory']??null;
         if(!is_string($dir))return null;$real=realpath($dir);$root=realpath(__DIR__.'/../..');
         if(!$real||$real!==$dir||str_starts_with($real,$root.'/')||!is_dir($real)||!is_writable($real)||((fileperms($real)&0077)!==0))throw new \RuntimeException('Private test mailbox configuration requires review.');
         return $real;

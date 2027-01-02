@@ -24,7 +24,7 @@ if($departmentSearch!==''&&(!is_string($departmentSearch)||!ctype_digit($departm
 $departmentSearch=$departmentSearch===''?null:(int)$departmentSearch;
 $notice=$_SESSION['course_notice']??'';$publishedCourse=$_SESSION['course_published']??null;
 unset($_SESSION['course_notice'],$_SESSION['course_published']);
-$value=['code'=>'','catalog'=>'2026-2027','degree'=>'Undergraduate','department'=>'','title'=>'','description'=>'','credits'=>'','rule'=>['type'=>'review-required'],'source'=>['reference'=>'','sha256'=>''],'origin'=>'northbridge-created','base'=>null];
+$value=['code'=>'','catalog'=>'2026-2027','degree'=>'Undergraduate','department'=>'','title'=>'','description'=>'','credits'=>'','rule'=>['type'=>'review-required'],'source'=>['reference'=>'','sha256'=>''],'origin'=>'merivale-created','base'=>null];
 try{
  if($directCreate&&($id!==null||$base!==null))throw new DomainException('Use Update Course to select an existing course or revision.');
  if($id!==null){

@@ -5,7 +5,7 @@ require_role(['Admin']);
 require_once __DIR__.'/../includes/admin.php';
 require_admin($pdo);
 require_once __DIR__.'/../includes/graduate/OriginalTransitionService.php';
-use Northbridge\Graduate\OriginalTransitionService;
+use Merivale\Graduate\OriginalTransitionService;
 header('Cache-Control: no-store, private');
 header('X-Robots-Tag: noindex, nofollow');
 $method=$_SERVER['REQUEST_METHOD']??'GET';
@@ -51,7 +51,7 @@ page_start('Graduate Program Transitions','Admin','admin/graduate-transitions.ph
 <dt>Student ID</dt><dd><?=e($summary['studentId']??$plan['studentId']??'Requires review')?></dd>
 <dt>Target program</dt><dd><?=e($summary['programName']??'Requires review')?></dd>
 <dt>Immutable program version</dt><dd><?=e($summary['programKey']??$plan['programKey']??'Requires review')?></dd>
-<dt>Effective academic term</dt><dd><?=e(isset($summary['effectiveTerm'])?Northbridge\Graduate\CourseVersion::termLabel((int)$summary['effectiveTerm']):'Requires review')?></dd>
+<dt>Effective academic term</dt><dd><?=e(isset($summary['effectiveTerm'])?Merivale\Graduate\CourseVersion::termLabel((int)$summary['effectiveTerm']):'Requires review')?></dd>
 <dt>Recorded legacy major ID</dt><dd><?=e($summary['legacyMajorId']??$plan['legacyMajorId']??'Requires review')?> — preserved</dd>
 <dt>Recorded department ID</dt><dd><?=e($summary['recordedDepartmentId']??$plan['recordedDepartmentId']??'Requires review')?> — preserved</dd>
 </dl>

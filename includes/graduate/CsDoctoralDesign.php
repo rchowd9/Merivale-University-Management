@@ -1,6 +1,6 @@
 <?php
 declare(strict_types=1);
-namespace Northbridge\Graduate;
+namespace Merivale\Graduate;
 require_once __DIR__.'/Identity.php';
 require_once __DIR__.'/ProjectPolicy.php';
 require_once __DIR__.'/MilestoneGraph.php';
@@ -29,7 +29,7 @@ final class CsDoctoralDesign
             'spring2027EditionCertified'=>false,'pageHashes'=>self::PAGE_HASHES,'breadth'=>self::BREADTH,
             'qualifierCourses'=>5,'qualifierMinimumGrade'=>'A-','minimumBreadthCourses'=>3,'maximumOtherCourses'=>2,
             'courseworkSubtotalCredits'=>20,'maximumSeminarInternshipCredits'=>5,'sourceCourseworkMinimumGrade'=>'C',
-            'northbridgePhDMinimumGradeOverrideApproved'=>false,'totalDegreeCredits'=>null,'residentCreditMinimum'=>null,
+            'merivalePhDMinimumGradeOverrideApproved'=>false,'totalDegreeCredits'=>null,'residentCreditMinimum'=>null,
             'researchSeminar'=>['courseCode'=>'CSE600','distinctSemesters'=>2,'when'=>'First PhD year; reviewed timing evidence required','countsInCourseworkSubtotal'=>false],
             'milestoneDependencies'=>['rpe'=>[],'candidacy'=>['qualifier','coursework','rpe'],'thesis-proposal'=>['candidacy'],'dissertation-defense'=>['candidacy','thesis-proposal']],
             'academicActivationAllowed'=>false,'academicRequirementsCertified'=>false];
@@ -153,7 +153,7 @@ final class CsDoctoralDesign
             'sourceEdition'=>'Fall 2025 Edition; revision 2026-07-13','spring2027EditionCertified'=>false,'sourceHash'=>self::SOURCE_HASH,
             'programCode'=>self::PROGRAM,'programVersion'=>$scope['programVersion'],'checks'=>$checks,
             'qualifier'=>['breadthCourseCount'=>count($qualifiers),'breadthAreasCovered'=>$breadth,'eligibleOtherCourseCount'=>count($other),'otherCoursesAllocated'=>min(2,count($other)),'distinctCoursesAllocated'=>$eligibleQualifierCount],
-            'coursework'=>['regularCredits'=>$coursework,'seminarInternshipCreditsObserved'=>$restricted,'seminarInternshipCreditsAllocated'=>min(5.0,$restricted),'subtotalCreditsAllocated'=>$courseworkUsed,'sourceMinimumGrade'=>'C','northbridgePhDMinimumGradeOverrideApproved'=>false],
+            'coursework'=>['regularCredits'=>$coursework,'seminarInternshipCreditsObserved'=>$restricted,'seminarInternshipCreditsAllocated'=>min(5.0,$restricted),'subtotalCreditsAllocated'=>$courseworkUsed,'sourceMinimumGrade'=>'C','merivalePhDMinimumGradeOverrideApproved'=>false],
             'researchSeminarDistinctTerms'=>count($seminarTerms),'rejectedAttemptCount'=>$rejected,'repeatReviewRequired'=>$repeatReview,'milestoneResult'=>$milestoneResult,
             'totalDegreeCredits'=>null,'residentCreditMinimum'=>null,'gpa'=>null,'earnedCredits'=>null,'academicRequirementsCertified'=>false,'formalClearance'=>'review-required','graduationReady'=>false,
             'metadataPublicationAllowed'=>false,'academicActivationAllowed'=>false,'registrationAllowed'=>false,'recordsChanged'=>0,

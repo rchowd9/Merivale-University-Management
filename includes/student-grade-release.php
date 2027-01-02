@@ -30,7 +30,7 @@ function student_graduate_grade_release135_proof(array $row,int $studentID,array
 function student_graduate_grade_release135_valid(PDO $pdo,array $row,int $studentID):bool
 {
     if(($row['course_Type']??null)!=='Graduate'||($row['student_Type']??null)!=='Graduate'||(int)($row['student_ID']??0)!==$studentID
-        ||!in_array($pdo->query('SELECT DATABASE()')->fetchColumn(),['northbridge_ow_rebuild_2026_135','northbridge_ow_rebuild_2026_136'],true)||getenv('NORTHBRIDGE_GRADUATE_'.($pdo->query('SELECT DATABASE()')->fetchColumn()==='northbridge_ow_rebuild_2026_136'?'136':'135').'_GRADING')!=='1')return false;
+        ||!in_array($pdo->query('SELECT DATABASE()')->fetchColumn(),['merivale_ow_rebuild_2026_135','merivale_ow_rebuild_2026_136'],true)||getenv('MERIVALE_GRADUATE_'.($pdo->query('SELECT DATABASE()')->fetchColumn()==='merivale_ow_rebuild_2026_136'?'136':'135').'_GRADING')!=='1')return false;
     require_once __DIR__.'/faculty-grades.php';require_once __DIR__.'/graduate/FixtureScope.php';require_once __DIR__.'/graduate/Repository.php';
     try{
         $packet=Merivale\Graduate\FixtureScope::packet($pdo);$entry=$packet['gradingWindows'][(string)($row['CRN']??'')]??null;if(!is_array($entry))return false;
@@ -67,7 +67,7 @@ function student_grade_releases(PDO $pdo,int $studentID,?DateTimeImmutable $now=
         WHERE r.student_ID=? ORDER BY r.CRN");$q->execute([$studentID]);$out=[];
     $instant=($now??academic_today())->setTimezone(new DateTimeZone('UTC'));$db=(string)$pdo->query('SELECT DATABASE()')->fetchColumn();$states=grade_correction_states($pdo,$studentID);
     foreach($q as$r){$state=$states[(int)$r['CRN']]??null;$base=$state['baseGrade']??$r['Grade'];$valid=grade_correction_original_release($pdo,$r,$studentID,$db,$instant,$base);
-        if(!$valid&&$state===null&&in_array($db,['northbridge_ow_rebuild_2026_135','northbridge_ow_rebuild_2026_136'],true))$valid=student_graduate_grade_release135_valid($pdo,$r,$studentID);
+        if(!$valid&&$state===null&&in_array($db,['merivale_ow_rebuild_2026_135','merivale_ow_rebuild_2026_136'],true))$valid=student_graduate_grade_release135_valid($pdo,$r,$studentID);
         if(!$valid&&$state===null&&$r['course_Type']==='Graduate'){
             require_once __DIR__.'/faculty-grades.php';require_once __DIR__.'/graduate/GradingAuthorization.php';
             $valid=\Merivale\Graduate\GradingAuthorization::releaseValid($pdo,$r,$studentID,$instant);

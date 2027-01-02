@@ -7,8 +7,8 @@ require_once __DIR__.'/curriculum-evaluator.php';
 /** Read-only test connection; never replaces the working portal's global PDO. */
 function preview_database(): \PDO
 {
-    if (($_ENV['DB_NAME']??'')!=='northbridge_university' || !in_array($_ENV['DB_HOST']??'127.0.0.1',['localhost','127.0.0.1'],true)) throw new \RuntimeException('Unexpected academic preview configuration.');
-    $db=new \PDO('mysql:host='.($_ENV['DB_HOST']??'127.0.0.1').';port='.($_ENV['DB_PORT']??'3306').';dbname=northbridge_ow_2026_test;charset=utf8mb4',$_ENV['DB_USER']??'root',$_ENV['DB_PASS']??'',[\PDO::ATTR_ERRMODE=>\PDO::ERRMODE_EXCEPTION,\PDO::ATTR_DEFAULT_FETCH_MODE=>\PDO::FETCH_ASSOC]);
+    if (($_ENV['DB_NAME']??'')!=='merivale_university' || !in_array($_ENV['DB_HOST']??'127.0.0.1',['localhost','127.0.0.1'],true)) throw new \RuntimeException('Unexpected academic preview configuration.');
+    $db=new \PDO('mysql:host='.($_ENV['DB_HOST']??'127.0.0.1').';port='.($_ENV['DB_PORT']??'3306').';dbname=merivale_ow_2026_test;charset=utf8mb4',$_ENV['DB_USER']??'root',$_ENV['DB_PASS']??'',[\PDO::ATTR_ERRMODE=>\PDO::ERRMODE_EXCEPTION,\PDO::ATTR_DEFAULT_FETCH_MODE=>\PDO::FETCH_ASSOC]);
     $db->exec('SET SESSION TRANSACTION READ ONLY');
     $db->beginTransaction();
     return $db;

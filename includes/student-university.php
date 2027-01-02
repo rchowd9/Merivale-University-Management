@@ -21,7 +21,7 @@ final class StudentUniversity
     {
         if($this->catalog!==null)return $this->catalog;
         $rebuilt=academic_portal_enabled($this->pdo);
-        $rule=Northbridge\Academic\CourseVersions::prerequisiteRuleSql();
+        $rule=Merivale\Academic\CourseVersions::prerequisiteRuleSql();
         $extra=$rebuilt?"n.definition_JSON,$rule AS rule_JSON":'NULL definition_JSON,NULL rule_JSON';
         $join=$rebuilt?'LEFT JOIN NB_AcademicCourse n ON n.course_ID=c.course_ID':'';
         $rows=$this->pdo->query("SELECT c.course_ID,c.course_Name,c.course_Credits,c.course_DSC,c.course_Type,c.dept_ID,d.dept_Name,$extra FROM Course c JOIN Department d ON d.dept_ID=c.dept_ID $join")->fetchAll();
@@ -41,7 +41,7 @@ final class StudentUniversity
             if($level!=='all'&&$r['course_Type']!==$level)return false;
             // Preserve legacy facts; reviewed graduate versions retain explicit effective boundaries.
             if($view==='current'&&$r['course_Type']==='Undergraduate'&&$r['version']!==null&&($r['version']!==$edition||!StudentCourseCatalog::effective($r['effectiveTerm']??null,StudentCourseCatalog::term())))return false;
-            if($view==='current'&&$r['course_Type']==='Graduate'&&(($r['metadataReviewed']??false)||($r['projectLegacyRevision']??false))&&($r['version']!==$edition||!StudentCourseCatalog::effective($r['effectiveTerm'],StudentCourseCatalog::term())||isset($r['lastTerm'])&&(Northbridge\Graduate\CourseVersion::referenceTerm(StudentCourseCatalog::term())??0)>$r['lastTerm']))return false;
+            if($view==='current'&&$r['course_Type']==='Graduate'&&(($r['metadataReviewed']??false)||($r['projectLegacyRevision']??false))&&($r['version']!==$edition||!StudentCourseCatalog::effective($r['effectiveTerm'],StudentCourseCatalog::term())||isset($r['lastTerm'])&&(Merivale\Graduate\CourseVersion::referenceTerm(StudentCourseCatalog::term())??0)>$r['lastTerm']))return false;
             return $query===''||str_contains(mb_strtolower($r['code'].' '.$r['course_ID'].' '.$r['course_Name']),$query)||($compact!==''&&str_contains(mb_strtolower($r['code']),$compact));
         }));
     }

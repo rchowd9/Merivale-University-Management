@@ -11,8 +11,8 @@ final class AcademicOperations
 
     public static function registry(): array
     {
-        $file = realpath(getenv('NORTHBRIDGE_GRADUATE_OPERATION_APPROVAL_FILE') ?: '');
-        $pin = getenv('NORTHBRIDGE_GRADUATE_OPERATION_APPROVAL_SHA256');
+        $file = realpath(getenv('MERIVALE_GRADUATE_OPERATION_APPROVAL_FILE') ?: '');
+        $pin = getenv('MERIVALE_GRADUATE_OPERATION_APPROVAL_SHA256');
         $root = realpath(__DIR__.'/../..');
         if (!$file || str_starts_with($file, $root.'/') || !is_readable($file)
             || !is_string($pin) || !preg_match('/^[a-f0-9]{64}$/D', $pin)

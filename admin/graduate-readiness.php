@@ -2,7 +2,7 @@
 declare(strict_types=1);
 require_once __DIR__.'/../includes/layout.php';require_role(['Admin']);require_once __DIR__.'/../includes/admin.php';require_admin($pdo);
 require_once __DIR__.'/../includes/graduate/ProgramCompletion.php';require_once __DIR__.'/../includes/graduate/Repository.php';
-use Northbridge\Graduate\{ProgramCompletion,Repository};
+use Merivale\Graduate\{ProgramCompletion,Repository};
 header('Cache-Control: no-store, private');header('X-Robots-Tag: noindex, nofollow');
 if(!in_array($_SERVER['REQUEST_METHOD'],['GET','HEAD'],true)){http_response_code(405);header('Allow: GET, HEAD');exit('Graduate review is read-only.');}
 $major=$_GET['major']??'';$degree=$_GET['degree']??'';

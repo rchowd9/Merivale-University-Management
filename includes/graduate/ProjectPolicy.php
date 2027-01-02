@@ -6,7 +6,7 @@ require_once __DIR__.'/Policy.php';
 final class ProjectPolicy  {
     public const VERSION='nb-graduate-owner-20261120-r1';
     public static function definition():array {
-        return json_decode(file_get_contents(__DIR__.'/../../database/graduate/northbridge-policy-approval116.json'),true,512,JSON_THROW_ON_ERROR);
+        return json_decode(file_get_contents(__DIR__.'/../../database/graduate/merivale-policy-approval116.json'),true,512,JSON_THROW_ON_ERROR);
     }
     public static function calculation(string $degree,?float $minimum=null):array  {
         $d=self::definition();

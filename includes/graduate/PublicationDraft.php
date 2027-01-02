@@ -35,7 +35,7 @@ final class PublicationDraft
             'studentAssignments'=>[],'admissions'=>[],'sections'=>[],'legacyEquivalencies'=>[],
             'departmentId'=>1,'departmentRecordHash'=>Identity::hash($department),
             'parentIdentity'=>['code'=>'NB-MS-CS','degree'=>'Masters','track'=>'general','department'=>1,'name'=>'Computer Science, M.S.','sourceId'=>null],
-            'source'=>['source_ID'=>$source,'authority'=>'northbridge','source_URL'=>'owner-project-approval-pending',
+            'source'=>['source_ID'=>$source,'authority'=>'merivale','source_URL'=>'owner-project-approval-pending',
                 'edition'=>'Merivale project; not Old Westbury edition certification','review_Status'=>null,
                 'evidence_JSON'=>['academicActivationAllowed'=>false,'sourceSnapshots'=>[],'ownerPublicationApproval'=>null]],
             'policy'=>['policy_Key'=>$compiled['policyKeyProposal'],'degree_Level'=>'Masters','review_Status'=>null,'source_ID'=>$source,'policy_JSON'=>ProjectPolicy::calculation('Masters')],

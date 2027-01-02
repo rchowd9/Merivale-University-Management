@@ -24,10 +24,10 @@ final class LegacyMigration
         if($this->pdo->inTransaction())throw new \LogicException('Credential conversion requires its own transaction.');
         $database=$this->pdo->query('SELECT DATABASE()')->fetchColumn();$hash=self::hash($plan);$approval=$registry['approvedRuns'][$hash]??null;
         if(!is_array($approval)||($registry['version']??null)!==1||($approval['revoked']??null)!==false||($approval['database']??null)!==$database||trim($approval['sourceReference']??'')===''||trim($approval['approvedBy']??'')===''||strtotime($approval['approvedAt']??'')===false||strtotime($approval['approvedAt'])>time()||strtotime($approval['expiresAt']??'')<=time())throw new \DomainException('An exact current operator-reviewed run approval is required.');
-        if(!preg_match('/^northbridge_ow_rebuild_2026_(\d+)$/D',$database,$m)||(int)$m[1]<124||($plan['database']??null)!==$database)throw new \DomainException('Protected database or target mismatch.');
+        if(!preg_match('/^merivale_ow_rebuild_2026_(\d+)$/D',$database,$m)||(int)$m[1]<124||($plan['database']??null)!==$database)throw new \DomainException('Protected database or target mismatch.');
         $synthetic=($approval['scope']??null)==='synthetic124';
         if(!$synthetic&&(int)$m[1]<=124)throw new \DomainException('A fresh unprotected target is required for a future real conversion.');
-        if($synthetic&&($database!=='northbridge_ow_rebuild_2026_124'||getenv('NORTHBRIDGE_ACCESS124_FIXTURES')!=='1'))throw new \DomainException('Synthetic converter is isolated124-only.');
+        if($synthetic&&($database!=='merivale_ow_rebuild_2026_124'||getenv('MERIVALE_ACCESS124_FIXTURES')!=='1'))throw new \DomainException('Synthetic converter is isolated124-only.');
         if(!$synthetic&&(($approval['scope']??null)!=='owner-approved-credential-preservation'||($approval['realCredentialExecutionApproved']??null)!==true))throw new \DomainException('Real credential execution is not approved.');
         if(($plan['version']??null)!==1||($plan['purpose']??null)!=='preserve-existing-password-bytes'||($plan['automaticUnlock']??null)!==false||($plan['changes']??null)!==['user_Password']||($plan['preserve']??null)!==['user_ID','user_Email','user_Type','lock_var','no_Of_Tries']||!is_array($plan['accounts']??null)||!$plan['accounts']||count($plan['accounts'])>400)throw new \DomainException('Credential plan is malformed.');
         $ids=array_column($plan['accounts'],'userId');if(count($ids)!==count(array_unique($ids))||$ids!==array_values(array_unique($ids)))throw new \DomainException('Duplicate credential scope.');$sorted=$ids;sort($sorted,SORT_NUMERIC);if($sorted!==$ids)throw new \DomainException('Account locks require canonical ID order.');
@@ -39,8 +39,8 @@ final class LegacyMigration
     }
     public static function registry(string $root):array
     {
-        $file=getenv('NORTHBRIDGE_CREDENTIAL_MIGRATION_APPROVAL_FILE')?:$root.'/config/credential-migration-approvals.json';$real=realpath($file);if(!$real||!is_readable($real))throw new \DomainException('Credential approval registry unavailable.');
-        if($real!==realpath($root.'/config/credential-migration-approvals.json')){if(str_starts_with($real,realpath($root).'/')||hash_file('sha256',$real)!==getenv('NORTHBRIDGE_CREDENTIAL_MIGRATION_APPROVAL_SHA256'))throw new \DomainException('Private approval registry hash mismatch.');}
+        $file=getenv('MERIVALE_CREDENTIAL_MIGRATION_APPROVAL_FILE')?:$root.'/config/credential-migration-approvals.json';$real=realpath($file);if(!$real||!is_readable($real))throw new \DomainException('Credential approval registry unavailable.');
+        if($real!==realpath($root.'/config/credential-migration-approvals.json')){if(str_starts_with($real,realpath($root).'/')||hash_file('sha256',$real)!==getenv('MERIVALE_CREDENTIAL_MIGRATION_APPROVAL_SHA256'))throw new \DomainException('Private approval registry hash mismatch.');}
         return json_decode(file_get_contents($real),true,512,JSON_THROW_ON_ERROR);
     }
 }

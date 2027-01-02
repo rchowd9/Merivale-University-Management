@@ -1,6 +1,6 @@
 <?php
 declare(strict_types=1);
-namespace Northbridge\Graduate;
+namespace Merivale\Graduate;
 
 /** Evidence is scoped to immutable program/assignment versions, never inferred from titles. */
 final class Evidence

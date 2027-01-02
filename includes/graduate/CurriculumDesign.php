@@ -12,7 +12,7 @@ final class CurriculumDesign
 {
     public static function validate(array $p,array $physical):array
     {
-        if(($p['packetVersion']??null)!==1||($p['kind']??null)!=='northbridge-curriculum-design-review'||($p['status']??null)!=='proposed-owner-review'||($p['executable']??null)!==false||($p['academicActivationAllowed']??null)!==false||($p['studentBindings']??null)!==[])throw new \DomainException('Only a non-activating design packet is supported.');
+        if(($p['packetVersion']??null)!==1||($p['kind']??null)!=='merivale-curriculum-design-review'||($p['status']??null)!=='proposed-owner-review'||($p['executable']??null)!==false||($p['academicActivationAllowed']??null)!==false||($p['studentBindings']??null)!==[])throw new \DomainException('Only a non-activating design packet is supported.');
         if(($p['policyRevision']??null)!==ProjectPolicy::VERSION||!in_array($p['degreeLevel']??null,['Masters','PhD'],true))throw new \DomainException('Exact approved graduate project policy required.');
         $i=$p['programIdentity']??null;
         if(!is_array($i)||!array_key_exists('programKey',$i)||$i['programKey']!==null||($i['graduateParentId']??null)!==null||($i['identityApproval']??null)!==null||($i['hostApproval']??null)!==null||!is_int($i['hostDepartmentProposal']??null))throw new \DomainException('Drafts cannot create approved parent/program identities.');
@@ -118,7 +118,7 @@ final class CurriculumDesign
         $first=$plan['firstTerm']??null;$last=$plan['lastTerm']??null;if($first===null)$blockers[]='First effective term requires explicit approval.';elseif(!is_int($first)||$first<1)throw new \DomainException('Exact effective term required.');if($last!==null&&(!is_int($last)||$first===null||$last<$first))throw new \DomainException('Invalid explicit end term; no placeholder expiration is permitted.');
         $dept=$plan['departmentId']??null;if($dept===null)$blockers[]='Merivale department mapping requires approval.';elseif(!is_int($dept)||$dept<1)throw new \DomainException('Exact Merivale department required.');
         $approvals=$plan['approvals']??[];foreach(['department','effectiveTerm']as$f)if(!is_array($approvals[$f]??null)||($approvals[$f]['status']??null)!=='approved')$blockers[]='Operator-reviewed '.$f.' approval packet required.';
-        $metadata=$approvals['metadata']??null;if(!is_array($metadata)||($metadata['status']??null)!=='approved'||($metadata['scope']??null)!=='metadata-only'||!is_string($metadata['targetDatabase']??null)||!preg_match('/^northbridge_ow_rebuild_2026_[0-9]+$/D',$metadata['targetDatabase'])||!is_string($metadata['packetHash']??null)||!preg_match('/^[a-f0-9]{64}$/D',$metadata['packetHash']))$blockers[]='Exact target-bound metadata-only operator approval packet required.';
+        $metadata=$approvals['metadata']??null;if(!is_array($metadata)||($metadata['status']??null)!=='approved'||($metadata['scope']??null)!=='metadata-only'||!is_string($metadata['targetDatabase']??null)||!preg_match('/^merivale_ow_rebuild_2026_[0-9]+$/D',$metadata['targetDatabase'])||!is_string($metadata['packetHash']??null)||!preg_match('/^[a-f0-9]{64}$/D',$metadata['packetHash']))$blockers[]='Exact target-bound metadata-only operator approval packet required.';
         if(isset($plan['unresolvedRules'])){if(!is_array($plan['unresolvedRules'])||!array_is_list($plan['unresolvedRules'])||count(array_filter($plan['unresolvedRules'],static fn($x)=>is_string($x)&&trim($x)!==''))!==count($plan['unresolvedRules']))throw new \DomainException('Explicit unresolved source-rule list required.');$plan['unresolved']=array_merge($plan['unresolved']??[],$plan['unresolvedRules']);}
         if(!is_array($plan['unresolved']??[])||!array_is_list($plan['unresolved']??[])||count(array_filter($plan['unresolved']??[],static fn($x)=>is_string($x)&&trim($x)!==''))!==count($plan['unresolved']??[]))throw new \DomainException('Explicit unresolved source list required.');
         $blockers=array_values(array_unique(array_merge($blockers,array_map(static fn($x)=>'Unresolved source requirement: '.$x,$plan['unresolved']??[]))));
@@ -160,15 +160,15 @@ final class CurriculumDesign
     }
 
     /** Owner135's complete Merivale designs, not a publication or admission registry. */
-    public static function northbridgeBook(string $edition='135'):array
+    public static function merivaleBook(string $edition='135'):array
     {
         if(!in_array($edition,['135','136'],true))throw new \DomainException('Select an exact accepted Merivale design inventory.');
         $programs=[];$files=[];$seen=[];
-        foreach(['northbridge-masters135.json','northbridge-education135.json','northbridge-doctoral'.$edition.'.json']as$name){
+        foreach(['merivale-masters135.json','merivale-education135.json','merivale-doctoral'.$edition.'.json']as$name){
             $path=__DIR__.'/../../database/graduate/'.$name;
             if(!is_readable($path))throw new \DomainException('The complete Merivale design inventory is unavailable.');
             $raw=file_get_contents($path);$book=json_decode($raw,true,512,JSON_THROW_ON_ERROR);
-            $expectedKind='northbridge-curricula'.(str_contains($name,'doctoral')?$edition:'135');
+            $expectedKind='merivale-curricula'.(str_contains($name,'doctoral')?$edition:'135');
             if(($book['version']??null)!==1||($book['kind']??null)!==$expectedKind||!is_array($book['programs']??null)||!array_is_list($book['programs']))throw new \DomainException('Exact Merivale design data required.');
             foreach($book['programs']as$p){$key=$p['code']??null;if(!is_string($key)||isset($seen[$key]))throw new \DomainException('Distinct selected graduate programme identities required.');$seen[$key]=true;$programs[]=$p;}
             $files[]=['path'=>'database/graduate/'.$name,'sha256'=>hash('sha256',$raw)];
@@ -176,7 +176,7 @@ final class CurriculumDesign
         $masters=count(array_filter($programs,static fn($p)=>($p['degreeLevel']??null)==='Masters'));
         $doctoral=count(array_filter($programs,static fn($p)=>($p['degreeLevel']??null)==='PhD'));
         if(count($programs)!==22||$masters!==16||$doctoral!==6)throw new \DomainException('The selected16Master and6doctoral designs must all be present.');
-        return ['version'=>1,'kind'=>'northbridge-curricula'.$edition,'programs'=>$programs,'masters'=>$masters,'doctoral'=>$doctoral,
+        return ['version'=>1,'kind'=>'merivale-curricula'.$edition,'programs'=>$programs,'masters'=>$masters,'doctoral'=>$doctoral,
             'files'=>$files,'metadataPublicationAuthorized'=>false,'academicActivationAllowed'=>false,'recordsChanged'=>0];
     }
 
@@ -188,7 +188,7 @@ final class CurriculumDesign
             if(!in_array($p['degreeLevel']??null,['Masters','PhD'],true)||!in_array($p['award']??null,($p['degreeLevel']??null)==='PhD'?['PhD']:['MA','MS','MAT'],true)
                 ||!is_string($p['code']??null)||trim($p['code'])===''||!is_string($p['name']??null)||trim($p['name'])===''||preg_match('/certificate|micro.?credential|combined|accelerated|bachelor/i',$p['name']))throw new \DomainException('Only exact standalone Master or PhD programme identities are allowed.');
             foreach(['programKey','catalogVersion']as$f)if(!is_string($p[$f]??null)||trim($p[$f])==='')throw new \DomainException('Exact immutable proposed programme/catalogue keys required.');
-            if(($p['designStatus']??null)!=='complete-northbridge-design'||($p['publicationStatus']??null)!=='unpublished'||($p['academicActivationAllowed']??null)!==false||!empty($p['studentBindings'])||!empty($p['studentAssignments']))throw new \DomainException('Definition completeness never grants publication, original binding or activation.');
+            if(($p['designStatus']??null)!=='complete-merivale-design'||($p['publicationStatus']??null)!=='unpublished'||($p['academicActivationAllowed']??null)!==false||!empty($p['studentBindings'])||!empty($p['studentAssignments']))throw new \DomainException('Definition completeness never grants publication, original binding or activation.');
             if(!is_int($p['departmentId']??null)||$p['departmentId']<1||!is_int($p['firstTerm']??null)||$p['firstTerm']<1||($p['lastTerm']??null)!==null&&(!is_int($p['lastTerm'])||$p['lastTerm']<$p['firstTerm']))throw new \DomainException('Exact prospective department and effective boundaries required.');
             $total=Policy::creditUnits($p['credits']??null);if($total<1)throw new \DomainException('A positive explicit degree total is required.');
             if(!is_array($p['courses']??null)||!array_is_list($p['courses'])||!$p['courses'])throw new \DomainException('An explicit course inventory is required.');
@@ -233,7 +233,7 @@ final class CurriculumDesign
             $admission=self::nbAdmission($p,$selected);if(!is_array($admission)||!is_string($admission['previousDegree']??null)||!is_numeric($admission['minimumEntryGpa']??null)||$admission['minimumEntryGpa']<0||$admission['minimumEntryGpa']>4||!is_array($admission['requirements']??null)||!$admission['requirements']||($admission['noAutomaticWaiver']??null)!==true||($admission['personSpecificApprovalRequired']??null)!==true)throw new \DomainException('A complete explicit admission evidence contract is required.');
             foreach(['requirements','foundationRequirements','testRequirements']as$f){if(!is_array($admission[$f]??null)||!array_is_list($admission[$f]))throw new \DomainException('Typed admission and foundation/test requirements required.');foreach($admission[$f]as$a)if(!is_array($a)||!is_string($a['id']??null)||!is_bool($a['required']??null))throw new \DomainException('Admission requirements need exact identities and explicit required/optional states.');}
             if(($p['graduation']['automaticAward']??null)!==false||($p['graduation']['finalClearanceAuthority']??null)!=='separate-owner-approval-required'||!is_array($p['graduation']['requirements']??null)||!$p['graduation']['requirements'])throw new \DomainException('Degree requirement completion must remain separate from final clearance and award.');
-            if(!is_array($p['northbridgeDecisions']??null)||!$p['northbridgeDecisions']||!is_array($p['sourceDepartures']??null)||!is_array($p['sourceRefs']??null))throw new \DomainException('Reference facts and Merivale design provenance must remain explicit.');
+            if(!is_array($p['merivaleDecisions']??null)||!$p['merivaleDecisions']||!is_array($p['sourceDepartures']??null)||!is_array($p['sourceRefs']??null))throw new \DomainException('Reference facts and Merivale design provenance must remain explicit.');
             foreach($p['sourceRefs']as$ref){
                 if(!is_array($ref)||!is_string($ref['sourceId']??$ref['id']??null)||!preg_match('/^[a-f0-9]{64}$/D',$ref['sha256']??''))throw new \DomainException('External source references require exact identities and artifact hashes.');
                 if(isset($ref['pages'])){if(!is_array($ref['pages'])||!$ref['pages']||count(array_filter($ref['pages'],static fn($v)=>is_int($v)&&$v>0))!==count($ref['pages']))throw new \DomainException('PDF source references require exact page numbers.');}
@@ -248,12 +248,12 @@ final class CurriculumDesign
     }
 
     /** Native immutable row definitions only: no PDO, registry, approval or writer. */
-    public static function northbridgeNative(array$p,?array$identityMap=null):array
+    public static function merivaleNative(array$p,?array$identityMap=null):array
     {
         $map=$identityMap??[];if(isset($map['alternative']))$p['selectedAlternative']=$map['alternative'];
         $validation=self::validateMerivale($p);if(!$validation['valid'])throw new \DomainException(implode(' ',$validation['errors']));
         [$r,$alternative,$path]=self::nbRoute($p);$default=$p['defaultAlternative']??$p['requirements']['defaultAlternative']??null;
-        $programKey=$map['programKey']??($p['programKey'].($alternative!==null&&$alternative!==$default?':route-'.$alternative:''));$source=$map['sourceId']??($programKey.':northbridge-design');
+        $programKey=$map['programKey']??($p['programKey'].($alternative!==null&&$alternative!==$default?':route-'.$alternative:''));$source=$map['sourceId']??($programKey.':merivale-design');
         $code=$map['programCode']??$p['code'];$policy=$map['policyKey']??($programKey.':g01-g18');$first=$map['firstTerm']??$p['firstTerm'];$last=array_key_exists('lastTerm',$map)?$map['lastTerm']:$p['lastTerm'];
         foreach([$programKey,$source,$code,$policy]as$key)if(!is_string($key)||trim($key)==='')throw new \DomainException('Exact native identity map required.');
         if(!is_int($first)||$first<1||$last!==null&&(!is_int($last)||$last<$first))throw new \DomainException('Native proposed effective bounds are invalid.');
@@ -297,7 +297,7 @@ final class CurriculumDesign
         $allocated=$r['required'];foreach(array_merge($r['electives']??[],$r['researchRequirements']??[])as$q)$allocated=array_merge($allocated,$q['courses']);
         $mapped['catalogueOnlyCourseKeys']=array_values(array_map(static fn($k)=>$keys[$k],array_diff(array_keys($keys),$allocated)));
         unset($mapped['alternatives'],$mapped['defaultAlternative'],$mapped['conditionalMilestones'],$mapped['routeScopedMilestones']);
-        $mapped['northbridgeDesignVersion']=$p['programKey'];$mapped['selectedAlternative']=$alternative;
+        $mapped['merivaleDesignVersion']=$p['programKey'];$mapped['selectedAlternative']=$alternative;
         $milestones=[];foreach(self::nbMilestones($p,array_column($p['courses'],null,'code'))as$m){$m['code']=$mk($m['code']);$m['dependsOn']=array_map($mk,$m['dependsOn']);$m['requiredCourses']=array_map(static fn($k)=>$keys[$k],$m['requiredCourses']);if(isset($m['appliesWhenSelectedCourses']))$m['appliesWhenSelectedCourses']=array_map(static fn($k)=>$keys[$k],$m['appliesWhenSelectedCourses']);$milestones[]=$m;}
         $mapped['permissionDefinitions']=$milestones;
         $mapped['designSequence']=array_map(static fn($t)=>array_map(static fn($k)=>$keys[$k],$t),$path);
@@ -305,7 +305,7 @@ final class CurriculumDesign
         $program=['program_Key'=>$programKey,'program_Code'=>$code,'program_Name'=>$p['name'],'award'=>$p['award'],'degree_Level'=>$p['degreeLevel'],'catalog_Version'=>$p['catalogVersion'],'track'=>$map['track']??$alternative??'standard','review_Status'=>'provisional','source_ID'=>$source,'policy_Key'=>$policy,'requirements_JSON'=>$mapped];
         $calculation=ProjectPolicy::calculation($p['degreeLevel']);$calculation['repeatableCourses']=array_filter($rules,static fn($rule)=>$rule['repeatable']);Policy::validate($calculation);
         return ['program'=>$program,'courses'=>$courses,'requirements'=>$mapped,'policy'=>$calculation,
-            'metadata'=>['authority'=>'northbridge-design','sourceId'=>$source,'sourceRefs'=>$p['sourceRefs'],'northbridgeDecisions'=>$p['northbridgeDecisions'],'sourceDepartures'=>$p['sourceDepartures'],
+            'metadata'=>['authority'=>'merivale-design','sourceId'=>$source,'sourceRefs'=>$p['sourceRefs'],'merivaleDecisions'=>$p['merivaleDecisions'],'sourceDepartures'=>$p['sourceDepartures'],
                 'courseDesigns'=>$rawDesign,'milestoneDefinitions'=>$milestones,'admissionPermissions'=>array_values(array_filter($milestones,static fn($m)=>($m['admissionPermission']??false)===true)),
                 'admission'=>$admission,'graduation'=>$p['graduation'],'departmentId'=>$p['departmentId'],'sourceProgramCode'=>$p['code'],'sourceProgramKey'=>$p['programKey'],'selectedAlternative'=>$alternative,
                 'courseKeys'=>$keys,'physicalIds'=>$ids,'versionReferences'=>$versionReferences,'versionActions'=>$versionActions,'fullTimePath'=>array_map(static fn($t)=>array_map(static fn($k)=>$keys[$k],$t),$path),

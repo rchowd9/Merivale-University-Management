@@ -1,14 +1,14 @@
 <?php
 declare(strict_types=1);
-namespace Northbridge\Account;
+namespace Merivale\Account;
 require_once __DIR__.'/AdminIdentity.php';
 require_once __DIR__.'/../password-reset.php';
 
 /** Explicit local one-use authority. Never an HTTP/session authorizer or publication authority. */
 final class OwnerBootstrap
 {
-    public const REAL='northbridge_ow_rebuild_2026_1372';
-    public const TEST='northbridge_ow_rebuild_2026_1372_bootstrap_test';
+    public const REAL='merivale_ow_rebuild_2026_1372';
+    public const TEST='merivale_ow_rebuild_2026_1372_bootstrap_test';
     public const OLD_ENUM="enum('login-security-lock','login-security-clear','password-reset','legacy-credential-hash')";
     public const NEW_ENUM="enum('login-security-lock','login-security-clear','password-reset','legacy-credential-hash','owner-admin-bootstrap')";
     private const TABLES=['User','Login','Admin','NB_AccountSecurityEvent'];
@@ -19,7 +19,7 @@ final class OwnerBootstrap
         return $real;
     }
     public static function profileFile(string $path,string $root):array{return AdminIdentity::profile(json_decode(file_get_contents(self::privateFile($path,$root)),true,512,JSON_THROW_ON_ERROR));}
-    public static function slot(string $database):string{return hash('sha256','northbridge:owner-admin-bootstrap:v1:'.$database);}
+    public static function slot(string $database):string{return hash('sha256','merivale:owner-admin-bootstrap:v1:'.$database);}
     public static function codeHash(string $root):string
     {
         $files=['includes/account/AdminIdentity.php','includes/account/OwnerBootstrap.php','includes/admin-users.php','includes/auth.php','includes/admin-permissions.php','includes/login-service.php','includes/password-reset.php','database/migrations/owner-admin-bootstrap1372.sql'];$out=[];foreach($files as$f)$out[$f]=hash_file('sha256',$root.'/'.$f);return self::hash($out);
@@ -38,7 +38,7 @@ final class OwnerBootstrap
         if($p['admin_level']!=='Write'||$db!==($synthetic?self::TEST:self::REAL))throw new \DomainException('Exact isolated Admin/Write target required.');
         if($synthetic){if($p['first_name']!=='Bootstrap'||!preg_match('/^Fixture[A-Za-z0-9]+$/D',$p['last_name']))throw new \DomainException('Only explicitly synthetic test identities are permitted.');}
         elseif($p['first_name']!=='Phillip'||$p['last_name']!=='Altidor')throw new \DomainException('Only the approved personal identity is in scope.');
-        $base=strtolower(preg_replace('/[^a-zA-Z0-9]/','',iconv('UTF-8','ASCII//TRANSLIT//IGNORE',$p['first_name'].$p['last_name'])?:''));$email=substr($base?:'user',0,52).'@northbridge.edu';
+        $base=strtolower(preg_replace('/[^a-zA-Z0-9]/','',iconv('UTF-8','ASCII//TRANSLIT//IGNORE',$p['first_name'].$p['last_name'])?:''));$email=substr($base?:'user',0,52).'@merivale.edu';
         return ['version'=>1,'kind'=>'one-time-owner-admin-bootstrap','database'=>$db,'serverUuid'=>$pdo->query('SELECT @@server_uuid')->fetchColumn(),'profileHash'=>self::hash($p),'ownerName'=>$synthetic?'Isolated bootstrap fixture':'Phillip Altidor','role'=>'Admin','level'=>'Write','email'=>$email,'codeHash'=>self::codeHash($root),'entrypointHashes'=>$entrypointHashes,'schemaBefore'=>self::schemaHash($pdo),'schemaAfter'=>self::schemaHash($pdo,true),'stateHash'=>self::stateHash($pdo),'slot'=>self::slot($db),'synthetic'=>$synthetic,'publicationAllowed'=>false];
     }
     public static function authorize(\PDO $pdo,array $profile,array $plan,string $registryFile,string $root,array $entrypointHashes):array

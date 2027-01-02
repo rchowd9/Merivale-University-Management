@@ -1,8 +1,8 @@
 <?php
 declare(strict_types=1);
-namespace Northbridge\Account;
+namespace Merivale\Account;
 require_once __DIR__.'/../graduate/Identity.php';
-use Northbridge\Graduate\Identity;
+use Merivale\Graduate\Identity;
 /** Evidence only: the existing AdminUsers transaction remains the sole creator. */
 final class FacultyCreationReceipt
 {

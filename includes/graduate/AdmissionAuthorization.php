@@ -9,7 +9,7 @@ final class AdmissionAuthorization
     public static function registryPacket(\PDO $pdo,array $packet):void
     {
         $a=$packet['admissionAuthorization']??null;if(!is_array($a))throw new \DomainException('Structured admission authority required.');$db=$pdo->query('SELECT DATABASE()')->fetchColumn();$root=realpath(__DIR__.'/../..');
-        $file=realpath(getenv('NORTHBRIDGE_GRADUATE_APPROVAL_FILE')?:'');$pin=getenv('NORTHBRIDGE_GRADUATE_ADMISSION_REGISTRY_SHA256');
+        $file=realpath(getenv('MERIVALE_GRADUATE_APPROVAL_FILE')?:'');$pin=getenv('MERIVALE_GRADUATE_ADMISSION_REGISTRY_SHA256');
         if(!$file||str_starts_with($file,$root.'/')||!is_string($pin)||!preg_match('/^[a-f0-9]{64}$/D',$pin)||!hash_equals($pin,hash_file('sha256',$file)))throw new \DomainException('The private admission registry requires an independent deployment pin.');
         $registry=json_decode(file_get_contents($file),true,512,JSON_THROW_ON_ERROR);$hash=Identity::hash($packet);
         if(($registry['admissionTargets'][$db]['reviewed']??null)!==true||in_array($hash,$registry['admissionRevoked']??[],true)||in_array(Identity::hash($a),$registry['admissionRevoked']??[],true))throw new \DomainException('Admission target or person approval is missing or revoked.');
